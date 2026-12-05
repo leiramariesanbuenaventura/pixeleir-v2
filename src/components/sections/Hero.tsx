@@ -2,6 +2,7 @@ import Asset from "../elements/Asset";
 import Marquee from "../../components/elements/Marquee";
 import Letter from "../../components/elements/Letter";
 import PillNav from "../elements/Navbar";
+import DotField from "../elements/DotField";
 import { assets } from "../../assets";
 
 export default function Hero() {
@@ -14,6 +15,25 @@ export default function Hero() {
           className="pointer-events-none absolute left-0 h-full w-full"
           fallback="bg-white/5 text-white/60 items-end!"
         />
+        {/* DOT FIELD OVERLAY */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          <DotField
+            dotRadius={1.5}
+            dotSpacing={10}
+            gradientFrom="#FFFFFF"
+            gradientTo="#84AAFF"
+            glowColor="#FFC300"
+            glowRadius={160}
+            glowIntensity={0.6}
+            baseOpacity={0.2}
+            cursorRadius={220}
+            bulgeStrength={0.3}
+            holdToZoom={false}
+          />
+        </div>
 
         {/* NAVBAR */}
         <div className="absolute inset-x-0 top-0 z-20 flex w-full justify-center px-4 py-8">
@@ -106,7 +126,7 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-balance text-xs leading-normal lg:mt-[3.6cqw] lg:max-w-none sm:text-xs md:text-sm lg:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-balance  lg:mt-[3.6cqw] lg:max-w-none text-xs leading-normal sm:text-xs md:text-sm lg:text-base">
             <strong className="text-sun">Frontend</strong> by foundation,{" "}
             <strong className="text-sun">Full-Stack</strong> by ambition.
             <em className="block">
@@ -116,7 +136,7 @@ export default function Hero() {
           </p>
         </div>
       </div>
-      <Marquee className="order-4 w-full pb-4 lg:absolute lg:bottom-[0.8%] lg:left-0 lg:pb-0" />
+      {/* <Marquee className="order-4 w-full pb-4 lg:absolute lg:bottom-[0.8%] lg:left-0 lg:pb-0" /> */}
     </section>
   );
 }

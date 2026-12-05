@@ -27,13 +27,42 @@ export const assets = {
   pointer: "/assets/illustrations/skills-arrow-head.svg",
   skillsLetterA: "/assets/illustrations/skills-letter-a.svg",
   skillsLetterE: "/assets/illustrations/skills-letter-e.svg",
+
+  // Projects and Designs
+  letterM: "/assets/illustrations/projects-letter-m.svg",
+  projectsLetterE: "/assets/illustrations/projects-letter-e.svg",
+  designsLetterE: "/assets/illustrations/designs-letter-e.svg",
+  project1: "",
+  project2: "",
+  project3: "",
+  project4: "",
+  project5: "",
+  creative1: "",
+  creative2: "",
+  creative3: "",
+  creative4: "",
+  email1: "",
+  email2: "",
+  email3: "",
+  email4: "",
+  redesign1: "",
+  redesign2: "",
+  redesign3: "",
+  redesign4: "",
+
+  // Contact
+  contactBg: "/assets/illustrations/contact-bg.svg",
+  linkedin: "/assets/illustrations/linkedin-logo.svg",
+  github: "/assets/illustrations/github-logo.svg",
+  contactLetterE: "/assets/illustrations/contact-letter-e.svg",
+  contactLetterU: "/assets/illustrations/contact-letter-u.svg",
 };
 
 export type AssetName = keyof typeof assets;
 
 export const links = {
   resume: "/resume.pdf",
-  email: "your@email.com",
-  linkedin: "https://www.linkedin.com/",
-  github: "https://github.com/",
+  email: "leiramariesanbuenaventura@gmail.com",
+  linkedin: "www.linkedin.com/in/leiramarie-san-buenaventura-9777b4398",
+  github: "https://github.com/leiramariesanbuenaventura",
 };

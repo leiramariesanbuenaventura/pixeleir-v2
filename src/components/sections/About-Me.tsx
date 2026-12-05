@@ -3,6 +3,7 @@ import Letter from "../../components/elements/Letter";
 import Reveal from "../../components/elements/Reveal";
 import { links } from "../../assets";
 import OptionWheel from "../../components/elements/OptionWheel";
+import { ButtonRounded } from "../elements/Button";
 
 export default function AboutMe() {
   return (
@@ -44,7 +45,21 @@ export default function AboutMe() {
 
         <div className="text-container-1 px-32 order-2 flex flex-col items-center justify-center gap-4 pt-8 text-brand md:flex-row md:items-start lg:absolute lg:inset-x-0 lg:top-[66.94%] lg:justify-between lg:gap-0 lg:pt-0 lg:pl-[7.08cqw] lg:pr-[7.5cqw]">
           {/* LEFT TEXT */}
-          <Reveal className="flex flex-row gap-4 order-2 px-8 md:order-2 md:flex-1 lg:w-[32.45cqw] lg:flex-none lg:p-0">
+          <Reveal
+            className="flex flex-row gap-4 order-2 px-8 md:order-2 md:flex-1 lg:w-[32.45cqw] lg:flex-none lg:p-0"
+            highlightColor=""
+            mode="scrub"
+            splitBy="words"
+            effect="fade"
+            stagger={0.05}
+            duration={0.8}
+            smoothing={0}
+            baseOpacity={0.1}
+            baseRotation={3}
+            baseOffset={0}
+            enableBlur
+            blurStrength={4}
+          >
             <Asset
               name="asteriskSmall"
               className="absolute right-[-2.1cqw] top-[0.5cqw] hidden! size-[1.3cqw] rounded-full lg:flex!"
@@ -83,14 +98,12 @@ export default function AboutMe() {
           </Reveal>
         </div>
 
-        <a
+        <ButtonRounded
+          label="View my resume"
+          size="sm"
           href={links.resume}
-          target="_blank"
-          rel="noreferrer"
-          className="order-3 inline-flex font-bold py-4 min-h-8 min-w-6 items-center justify-center whitespace-nowrap rounded-full bg-[#FFC300] px-4 text-xs text-[#0040CC] transition hover:scale-105 hover:shadow-lg active:scale-95 md:text-sm lg:absolute lg:left-1/2 lg:top-[82.2%] lg:-translate-x-1/2 lg:text-base"
-        >
-          View my resume
-        </a>
+          className="order-3 lg:absolute lg:left-1/2 lg:top-[82.2%] lg:-translate-x-1/2"
+        />
       </div>
     </section>
   );

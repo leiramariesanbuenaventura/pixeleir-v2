@@ -35,8 +35,21 @@ export default function Skills() {
           className="pointer-events-none absolute inset-0 -z-10 size-full"
           fallback="border border-dashed border-brand/40 text-brand items-end! pb-2"
         />
-
-        <Reveal className="px-6 py-16 lg:absolute lg:left-[11.2%] lg:top-[25.46%] lg:z-10 lg:w-[42.03%] lg:p-0">
+        <Reveal
+          className="px-6 py-16 lg:absolute lg:left-[11.2%] lg:top-[25.46%] lg:z-10 lg:w-[42.03%] lg:p-0"
+          highlightColor=""
+          mode="scrub"
+          splitBy="words"
+          effect="fade"
+          stagger={0.05}
+          duration={0.8}
+          smoothing={0}
+          baseOpacity={0.1}
+          baseRotation={3}
+          baseOffset={0}
+          enableBlur
+          blurStrength={4}
+        >
           <h2 className="w-full text-left text-[9cqw] lg:text-[5cqw] leading-[0.958] tracking-[-0.06em] py-8">
             <span className="block italic">Bringing</span>
             <span className="block whitespace-nowrap font-bold">
@@ -60,8 +73,8 @@ export default function Skills() {
               />
             </span>
           </h2>
-          <div className="flex flex-col gap-4 text-left w-full pr-16">
-            <p className="max-w-md text-xs leading-normal sm:text-xs md:text-sm lg:max-w-none lg:text-justify lg:text-base">
+          <div className="flex flex-col gap-4 text-left w-3/4 pr-16">
+            <p className="max-w-md  lg:max-w-none lg:text-justify text-xs leading-normal sm:text-xs md:text-sm lg:text-base">
               These are the tools I use — from <strong>prototyping </strong>to
               writing clean code and managing infrastructure to debugging,
               automation, and deployment.
