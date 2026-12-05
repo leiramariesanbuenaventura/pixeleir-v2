@@ -1,6 +1,5 @@
 import Asset from "../elements/Asset";
 import Letter from "../../components/elements/Letter";
-import Marquee from "../../components/elements/Marquee";
 import Reveal from "../../components/elements/Reveal";
 import { links } from "../../assets";
 import OptionWheel from "../../components/elements/OptionWheel";
@@ -92,8 +91,6 @@ export default function AboutMe() {
         >
           View my resume
         </a>
-
-        <Marquee className="order-4 w-full pb-4 lg:absolute lg:bottom-[0.8%] lg:left-0 lg:pb-0" />
       </div>
     </section>
   );

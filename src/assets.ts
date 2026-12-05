@@ -22,12 +22,11 @@ export const assets = {
   asteriskSmall: "/assets/illustrations/asterisk-small.svg",
 
   // Skills
-  skillsHair: "", // export as PNG
-  skillsFace: "",
-  folder: "",
-  pointer: "",
-  skillsLetterA: "",
-  skillsLetterE: "",
+  skillsBg: "/assets/illustrations/skills-bg.svg",
+  folder: "/assets/illustrations/skills-folder.svg",
+  pointer: "/assets/illustrations/pointer.svg",
+  skillsLetterA: "/assets/illustrations/skills-letter-a.svg",
+  skillsLetterE: "/assets/illustrations/skills-letter-e.svg",
 };
 
 export type AssetName = keyof typeof assets;

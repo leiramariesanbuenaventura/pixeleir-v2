@@ -1,4 +1,5 @@
 import Asset from "../elements/Asset";
+import Marquee from "../../components/elements/Marquee";
 import Letter from "../../components/elements/Letter";
 import PillNav from "../elements/Navbar";
 import { assets } from "../../assets";
@@ -115,6 +116,7 @@ export default function Hero() {
           </p>
         </div>
       </div>
+      <Marquee className="order-4 w-full pb-4 lg:absolute lg:bottom-[0.8%] lg:left-0 lg:pb-0" />
     </section>
   );
 }
