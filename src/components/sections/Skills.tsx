@@ -70,11 +70,11 @@ export default function Skills() {
               <h3 className="max-w-full font-bold text-xs leading-normal sm:text-xs md:text-sm lg:max-w-none lg:text-justify lg:text-base">
                 Other Skills
               </h3>
-              <ul className="mt-4 flex flex-wrap items-start gap-3 lg:mt-[0.5cqw] lg:w-[33cqw] lg:justify-center lg:gap-x-[1cqw] lg:gap-y-[0.8cqw]">
+              <ul className="mt-4 flex flex-wrap items-start justify-start gap-3 lg:mt-[0.5cqw] lg:w-[33cqw] lg:justify-start lg:gap-x-[1cqw] lg:gap-y-[0.8cqw]">
                 {otherSkills.map((skill) => (
                   <li
                     key={skill}
-                    className="rounded-full border border-brand px-2 text-sm font-bold transition hover:-translate-y-1 hover:bg-brand hover:text-white lg:flex lg:h-[3.18cqw] lg:items-center lg:px-[0.8cqw] lg:py-0 lg:text-[max(11px,0.98cqw)]"
+                    className="flex min-h-6 items-center rounded-full border border-brand px-2 text-sm font-bold leading-5 transition hover:-translate-y-1 hover:bg-brand hover:text-white md:text-sm lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
                   >
                     {skill}
                   </li>
@@ -86,7 +86,7 @@ export default function Skills() {
 
         {/* "What tools do i use?" label */}
         <div className="relative mx-auto mt-12 w-max animate-float lg:absolute lg:left-[51.56%] lg:top-[17.2%] lg:m-0">
-          <p className="rounded-lg border border-brand bg-brand/12 px-3 py-1.5 text-xs leading-normal md:text-sm lg:px-4 lg:py-2 lg:text-base">
+          <p className="rounded-lg border border-brand bg-brand/12 px-3 py-1.5 md:text-sm lg:text-[max(10px,0.8cqw)] lg:leading-normal lg:px-4 lg:py-2 lg:text-base">
             What tools do i use?
           </p>
           <Asset
@@ -107,7 +107,7 @@ export default function Skills() {
                 className="h-10 w-12 rounded-md md:h-12 md:w-15 transition duration-300 group-hover:-translate-y-2 group-hover:-rotate-3 lg:h-[3.6cqw] lg:w-[4.45cqw]"
                 fallback="bg-sun text-brand"
               />
-              <p className="mt-2 text-center text-xs font-bold leading-normal md:text-sm lg:mt-[0.6cqw] lg:w-[14cqw] lg:text-base">
+              <p className="mt-2 text-center text-xs font-bold leading-normal md:text-sm lg:mt-[0.6cqw] lg:w-[14cqw] lg:text-sm">
                 {folder.label.map((line) => (
                   <span key={line} className="block">
                     {line}

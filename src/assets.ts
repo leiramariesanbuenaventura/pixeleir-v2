@@ -24,7 +24,7 @@ export const assets = {
   // Skills
   skillsBg: "/assets/illustrations/skills-bg.svg",
   folder: "/assets/illustrations/skills-folder.svg",
-  pointer: "/assets/illustrations/pointer.svg",
+  pointer: "/assets/illustrations/skills-arrow-head.svg",
   skillsLetterA: "/assets/illustrations/skills-letter-a.svg",
   skillsLetterE: "/assets/illustrations/skills-letter-e.svg",
 };

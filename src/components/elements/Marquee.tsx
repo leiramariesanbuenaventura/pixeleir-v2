@@ -13,7 +13,7 @@ const words = [
 export default function Marquee({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`overflow-hidden whitespace-nowrap text-brand ${className}`}
+      className={`overflow-hidden whitespace-nowrap text-white ${className}`}
     >
       {/* The list is repeated twice so the loop has no gap */}
       <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
