@@ -85,7 +85,8 @@ const glowAt = (t: number) =>
 // Splits text into animated words while keeping tags like <h6>, <p> and <strong>
 const splitNode = (node: ReactNode, splitBy: RevealSplit): ReactNode => {
   if (typeof node === "string" || typeof node === "number") {
-    return String(node)
+    if (String(node).trim() === "") return node;
+    const words = String(node)
       .split(/(\s+)/)
       .map((word, index) =>
         word.trim() === "" ? (
@@ -106,6 +107,8 @@ const splitNode = (node: ReactNode, splitBy: RevealSplit): ReactNode => {
           </span>
         ),
       );
+    // The wrapper keeps the spaces between words inside flex elements (like pills)
+    return <span>{words}</span>;
   }
   if (Array.isArray(node)) {
     return Children.map(node, (child) => splitNode(child, splitBy));

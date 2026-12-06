@@ -143,6 +143,8 @@ const ROOT =
   "group/nav relative inline-flex max-w-full items-center gap-[var(--pn-gap)] text-[length:var(--pn-font)] leading-none [-webkit-tap-highlight-color:transparent] [--pn-roll:calc(var(--pn-inner)/2_+_0.7em)] data-[collapsed]:flex data-[collapsed]:w-full data-[collapsed]:justify-between data-[layout=joined]:gap-[2px] data-[layout=joined]:rounded-full data-[layout=joined]:p-[var(--pn-pad)] data-[items=pill]:[--pn-item-gap:3px] data-[panel]:[background:transparent] data-[panel]:[box-shadow:none] data-[panel]:[-webkit-backdrop-filter:none] data-[panel]:[backdrop-filter:none]";
 const SURFACE =
   "[background:var(--pn-surface)] [box-shadow:none] [-webkit-backdrop-filter:var(--pn-blur)] [backdrop-filter:var(--pn-blur)]";
+const PANEL_SURFACE =
+  "[background:var(--pn-panel,var(--pn-surface))] [box-shadow:none] [-webkit-backdrop-filter:var(--pn-blur)] [backdrop-filter:var(--pn-blur)]";
 const RIM =
   "pointer-events-none absolute inset-0 z-[4] rounded-[inherit] [box-shadow:none]";
 const ROOT_RIM =
@@ -1020,7 +1022,11 @@ const PillNav = ({
       )}
 
       {collapsed && panelShown && (
-        <div ref={panelRef} id={panelId} className={[PANEL, SURFACE].join(" ")}>
+        <div
+          ref={panelRef}
+          id={panelId}
+          className={[PANEL, PANEL_SURFACE].join(" ")}
+        >
           <ul className={MENU}>
             {items.map((item, index) => (
               <li key={`${item.label}-${index}`}>

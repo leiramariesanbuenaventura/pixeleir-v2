@@ -1,39 +1,18 @@
+import type { CSSProperties } from "react";
 import Asset from "../elements/Asset";
 import Marquee from "../../components/elements/Marquee";
 import Letter from "../../components/elements/Letter";
 import PillNav from "../elements/Navbar";
-import DotField from "../elements/DotField";
-import { assets } from "../../assets";
+import { assets, links } from "../../assets";
+import { ButtonRounded } from "../elements/Button";
+import DeskScatter from "../elements/DeskScatter";
 
 export default function Hero() {
   return (
     <section id="home" className="@container relative">
-      <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-brand px-4 py-24 sm:px-8 text-center text-white">
-        <Asset
-          name="heroWave"
-          fit="object-cover"
-          className="pointer-events-none absolute left-0 h-full w-full"
-          fallback="bg-white/5 text-white/60 items-end!"
-        />
-        {/* DOT FIELD OVERLAY */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          <DotField
-            dotRadius={1.5}
-            dotSpacing={10}
-            gradientFrom="#FFFFFF"
-            gradientTo="#84AAFF"
-            glowColor="#FFC300"
-            glowRadius={160}
-            glowIntensity={0.6}
-            baseOpacity={0.2}
-            cursorRadius={220}
-            bulgeStrength={0.3}
-            holdToZoom={false}
-          />
-        </div>
+      <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#0D0F14] px-4 py-24 sm:px-8 text-center text-[#F4F2EC]">
+        {/* DESK SCATTER: draggable 3D desk objects (decorative layer) */}
+        <DeskScatter />
 
         {/* NAVBAR */}
         <div className="absolute inset-x-0 top-0 z-20 flex w-full justify-center px-4 py-8">
@@ -41,12 +20,15 @@ export default function Hero() {
             logo={assets.logo}
             logoAlt="Pixeleir Logo"
             items={[
-              { label: "Home", href: "/" },
-              { label: "About Me", href: "/About-Me" },
-              { label: "Projects", href: "/Projects" },
-              { label: "Contact", href: "/Contact" },
+              { label: "Home", href: "#home" },
+              { label: "About Me", href: "#about" },
+              { label: "Projects", href: "#projects" },
+              { label: "Contact", href: "#contact" },
             ]}
-            activeHref="/"
+            logoHref="#home"
+            activeHref="#home"
+            // background of the phone menu, so its links stay readable
+            style={{ "--pn-panel": "#0040cc" } as CSSProperties}
             itemStyle="plain"
             hoverEffect="glide"
             indicator="dot"
@@ -61,11 +43,11 @@ export default function Hero() {
         </div>
 
         {/* BODY */}
-        <div className="flex flex-col justify-center items-center gap-4 w-full lg:absolute lg:inset-x-0">
+        <div className="relative flex flex-col justify-center items-center gap-4 w-full lg:absolute lg:inset-x-0">
           <p className="text-xs font-bold leading-normal sm:text-xs md:text-sm lg:text-base">
             Hey,{" "}
             <em>
-              I’m <span className="text-sun">Lei</span>
+              I’m <span className="text-[#004FFF]">Lei</span>
             </em>
             .
           </p>
@@ -127,13 +109,30 @@ export default function Hero() {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-balance  lg:mt-[3.6cqw] lg:max-w-none text-xs leading-normal sm:text-xs md:text-sm lg:text-base">
-            <strong className="text-sun">Frontend</strong> by foundation,{" "}
-            <strong className="text-sun">Full-Stack</strong> by ambition.
+            <strong className="text-[#004FFF]">Frontend</strong> by foundation,{" "}
+            <strong className="text-[#004FFF]">Full-Stack</strong> by ambition.
             <em className="block">
               Continuously learning, building, and taking little steps along the
               way
             </em>
           </p>
+
+          <div className="py-8 flex flex-row justify-center gap-4">
+            <ButtonRounded
+              label="See selected works"
+              href="#aboutme"
+              variant="solid"
+              color="blue"
+              showIcon={false}
+            />
+            <ButtonRounded
+              label="Say Hello"
+              href="#contact"
+              variant="outline"
+              color="dirtywhite"
+              showIcon={false}
+            />
+          </div>
         </div>
       </div>
       {/* <Marquee className="order-4 w-full pb-4 lg:absolute lg:bottom-[0.8%] lg:left-0 lg:pb-0" /> */}

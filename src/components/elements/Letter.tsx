@@ -3,14 +3,14 @@ import { assets, type AssetName } from "../../assets";
 
 type Props = {
   name: AssetName;
-  char: string; // the letter it replaces (read by screen readers)
-  slot: number; // space it takes in the word (em)
-  width: number; // artwork width (em)
-  height: number; // artwork height (em)
-  drop: number; // how far it goes below the baseline (em)
+  char: string;
+  slot: number;
+  width: number;
+  height: number;
+  drop: number;
+  color?: string;
 };
 
-// A decorative letter that sits inside a heading and scales with the text
 export default function Letter({
   name,
   char,
@@ -18,6 +18,7 @@ export default function Letter({
   width,
   height,
   drop,
+  color,
 }: Props) {
   return (
     <span
@@ -25,12 +26,14 @@ export default function Letter({
       style={{ width: `${slot}em` }}
     >
       <span className="sr-only">{char}</span>
+
       <span
-        className="absolute left-1/2 block -translate-x-1/2 text-sun transition-transform duration-300 hover:-rotate-6 hover:scale-110"
+        className="absolute left-1/2 block -translate-x-1/2 transition-transform duration-300 hover:-rotate-6 hover:scale-110"
         style={{
           width: `${width}em`,
           height: `${height}em`,
           bottom: `${-drop}em`,
+          color: color,
         }}
       >
         <Asset name={name} className="size-full" />

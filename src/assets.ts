@@ -50,12 +50,20 @@ export const assets = {
   redesign3: "",
   redesign4: "",
 
+  //Desk Scatter
+  deskSvg1: "/assets/illustrations/desk-scatter/pins-and-clips.svg",
+  deskSvg2: "/assets/illustrations/desk-scatter/stickynote-blue.svg",
+  deskSvg3: "/assets/illustrations/desk-scatter/stickynote-white.svg",
+  deskSvg4: "/assets/illustrations/desk-scatter/stickynote-white.svg",
+
   // Contact
   contactBg: "/assets/illustrations/contact-bg.svg",
   linkedin: "/assets/illustrations/linkedin-logo.svg",
   github: "/assets/illustrations/github-logo.svg",
   contactLetterE: "/assets/illustrations/contact-letter-e.svg",
   contactLetterU: "/assets/illustrations/contact-letter-u.svg",
+
+  behindTheWorkLetterE: "/assets/illustrations/behindtheworks-letter-e.svg",
 };
 
 export type AssetName = keyof typeof assets;
