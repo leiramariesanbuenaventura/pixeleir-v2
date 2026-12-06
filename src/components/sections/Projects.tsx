@@ -62,7 +62,7 @@ function placeholder(color: string, label: string) {
 // Panorama looks through the inside of a cylinder, so the fewer cards on the ring, the
 // wider the angle between them and the more the cards near the edges get stretched.
 // ~20 cards keeps ~5 in view at a gentle angle, so we repeat the projects up to this count.
-const RING_SIZE = 20;
+const RING_SIZE = 15;
 
 export default function Projects() {
   const [active, setActive] = useState("All");

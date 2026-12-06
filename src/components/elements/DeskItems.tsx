@@ -1,3 +1,7 @@
+import { NOTE_COLORS, type NoteColor } from "./StickyNotes";
+
+const FONT =
+  'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /**
  * deskItems.tsx — everything that lives ON the canvas.
  *
@@ -175,52 +179,45 @@ function Notebook() {
   );
 }
 
-function StickyNote() {
+function StickyNote({
+  text = "Turning ideas into digital experiences!",
+  label = "Welcome",
+  color = "blue",
+  size = 150,
+}: {
+  text?: string;
+  label?: string;
+  color?: NoteColor;
+  /** Width and height in px (the note is square) */
+  size?: number;
+}) {
+  const { paper, ink } = NOTE_COLORS[color];
   return (
-    <div className="relative h-[150px] w-[150px]">
-      <div
-        className="absolute inset-0"
-        style={{
-          transform:
-            "perspective(1000px) rotateX(10deg) rotateY(-6deg) rotateZ(6deg)",
-        }}
-      >
-        <div
-          className="absolute inset-0 overflow-hidden rounded-[3px]"
-          style={{
-            background: `linear-gradient(180deg, #FBFAF6 0%, ${PAPER} 45%, #E8E5DC 100%)`,
-            color: INK,
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.7), 1px 2px 0 #CFCBC0, 6px 10px 12px rgba(0,0,0,0.35), 22px 36px 46px rgba(0,0,0,0.5)",
-          }}
-        >
-          <div
-            className="h-fit py-3"
-            style={{
-              background: "linear-gradient(180deg, #E2DFD6, #ECE9E1)",
-              boxShadow: "0 2px 3px rgba(0,0,0,0.1)",
-            }}
-          />
-          <p className="-rotate-[2deg] px-5 py-[22px] text-[16px] font-semibold leading-[1.1] text-brand">
-            Turning ideas into digital experiences!
-          </p>
-          <span
-            className="absolute bottom-0 right-0 h-11 w-11"
-            style={{
-              background:
-                "linear-gradient(315deg, #FFFFFF 0%, #EDEAE2 48%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0) 62%)",
-            }}
-          />
-        </div>
-        <span
-          className="absolute -top-3.5 left-[40px] h-7 w-[84px] -rotate-3 rounded-sm"
-          style={{
-            background: tint(55),
-            border: "1px solid rgba(255,255,255,0.35)",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.25)",
-          }}
-        />
-      </div>
+    <div
+      className="flex flex-col overflow-hidden"
+      style={{
+        width: size,
+        height: size,
+        fontFamily: FONT,
+        fontSize: Math.max(11, Math.min(17, size / 13)),
+        padding: "clamp(12px, 1.3em, 16px)",
+        borderRadius: "clamp(10px, 1em, 14px)",
+        backgroundColor: paper,
+        color: ink,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,.07) 100%)",
+        boxShadow:
+          "0 1px 0 rgba(0,0,0,.10), 0 2px 0 rgba(0,0,0,.06), 0 12px 18px -8px rgba(0,0,0,.55)",
+      }}
+    >
+      <p className="min-h-0 flex-1 overflow-hidden text-[1.12em] font-semibold leading-[1.15] tracking-[-0.01em]">
+        {text}
+      </p>
+      {label && (
+        <span className="mt-[0.5em] self-end text-right text-[0.66em] font-medium leading-tight">
+          {label}
+        </span>
+      )}
     </div>
   );
 }
@@ -390,8 +387,9 @@ const builtIn: CanvasItem[] = [
     id: "sticky",
     x: "78%",
     y: "20%",
+    rotate: 6,
     content: <StickyNote />,
-    size: [229, 219],
+    size: [150, 150],
     mobile: true,
   },
   { id: "menu", x: "76%", y: "55%", content: <MenuCard /> },
@@ -407,9 +405,9 @@ const svgSlots: (CanvasItem | null)[] = [
     id: "svg-1",
     asset: "deskSvg1",
     x: "84%",
-    y: "34%",
-    size: [140, 140],
-    rotate: 6,
+    y: "31%",
+    size: [100, 100],
+    rotate: 2,
   }),
   svgItem({
     id: "svg-2",

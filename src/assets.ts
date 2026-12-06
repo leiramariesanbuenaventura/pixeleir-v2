@@ -51,7 +51,7 @@ export const assets = {
   redesign4: "",
 
   //Desk Scatter
-  deskSvg1: "/assets/illustrations/desk-scatter/pins-and-clips.svg",
+  deskSvg1: "/assets/illustrations/desk-scatter/stickynote-white.svg",
   deskSvg2: "/assets/illustrations/desk-scatter/stickynote-blue.svg",
   deskSvg3: "/assets/illustrations/desk-scatter/stickynote-white.svg",
   deskSvg4: "/assets/illustrations/desk-scatter/stickynote-white.svg",
