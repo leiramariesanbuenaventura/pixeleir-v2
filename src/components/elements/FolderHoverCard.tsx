@@ -43,7 +43,7 @@ export default function FolderHoverCard({ folder }: { folder: Folder }) {
             className="h-10 w-12 rounded-md transition duration-300 group-hover:-translate-y-2 group-hover:-rotate-3 group-has-[[data-popup-open]]:-translate-y-2 group-has-[[data-popup-open]]:-rotate-3 md:h-12 md:w-15 lg:h-[3.6cqw] lg:w-[4.45cqw]"
             fallback="bg-[#004FFF] text-brand"
           />
-          <span className="mt-2 block text-center text-sm font-bold leading-normal md:text-xs sm:text-xs lg:mt-[0.6cqw] lg:w-[14cqw] lg:text-sm text-brand">
+          <span className="mt-2 block text-center text-[11px] font-bold leading-normal text-brand md:text-xs lg:mt-[0.6cqw] lg:w-[14cqw] lg:text-sm">
             {folder.label.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -52,15 +52,18 @@ export default function FolderHoverCard({ folder }: { folder: Folder }) {
           </span>
         </HoverCardTrigger>
 
-        {/* Same look as the "What tools do i use?" label */}
         <HoverCardContent
           side="bottom"
           sideOffset={8}
           alignOffset={0}
-          className="w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-brand bg-[#e0e9ff] p-4 text-left font-sans text-brand shadow-lg ring-0 duration-200"
+          className="w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-brand bg-[#e0e9ff] p-3 text-left font-sans text-brand shadow-lg ring-0 duration-200 md:w-64 md:p-4"
         >
-          <p className="text-sm font-bold leading-normal">{name}</p>
-          <p className="mt-1 text-xs leading-normal">{folder.summary}</p>
+          <p className="text-xs font-bold leading-normal md:text-sm lg:text-base">
+            {name}
+          </p>
+          <p className="mt-1 text-[11px] leading-normal md:text-xs lg:text-sm">
+            {folder.summary}
+          </p>
           <ul
             aria-label={`${name} tools`}
             className="mt-3 flex flex-wrap gap-2"
@@ -68,7 +71,7 @@ export default function FolderHoverCard({ folder }: { folder: Folder }) {
             {folder.tools.map((tool) => (
               <li
                 key={tool}
-                className="flex min-h-6 items-center rounded-full border border-brand bg-white px-2 text-xs font-bold"
+                className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2.5 text-[11px] font-bold leading-5 text-white md:text-xs"
               >
                 {tool}
               </li>

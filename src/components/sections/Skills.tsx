@@ -52,17 +52,23 @@ export default function Skills() {
     <section id="skills" className="@container relative">
       <div
         className="
-      flex w-full flex-col items-center justify-center gap-8 overflow-hidden md:gap-24 lg:gap-24 isolate min-h-svh 
-        bg-cover bg-center bg-no-repeat
-        bg-[#0D0F14]
-        md:bg-[url('/assets/illustrations/skills-bg/768x642.svg')]
-        lg:bg-[url('/assets/illustrations/skills-bg/1024x655.svg')]
-        xl:bg-[url('/assets/illustrations/skills-bg/default.svg')]
-        px-4 pb-16 sm:px-8 md:pb-24
-        text-center text-[#F4F2EC] md:text-[#0D0F14] xl:text-[#0D0F14] lg:text-[#0D0F14]"
+          isolate flex min-h-svh w-full flex-col items-center justify-center gap-8 overflow-hidden
+          bg-[#0D0F14] bg-cover bg-center bg-no-repeat
+          px-6 py-16 sm:px-8 md:gap-12 md:py-24
+          text-center text-[#F4F2EC]
+
+          md:bg-[url('/assets/illustrations/skills-bg/768x642.svg')]
+          md:text-[#0D0F14]
+
+          lg:min-h-0 lg:aspect-[1024/655] lg:p-0
+          lg:bg-[url('/assets/illustrations/skills-bg/1024x655.svg')]
+
+          xl:aspect-[1920/1080]
+          xl:bg-[url('/assets/illustrations/skills-bg/default.svg')]
+        "
       >
         <Reveal
-          className="px-6 py-16 lg:absolute lg:left-[11.2%] lg:top-[25.46%] lg:z-10 lg:w-[42.03%] lg:p-0"
+          className="w-full max-w-md md:max-w-xl lg:absolute lg:left-[11.2%] lg:top-[25.46%] lg:z-10 lg:w-[42.03%] lg:max-w-none"
           highlightColor=""
           mode="scrub"
           splitBy="words"
@@ -76,7 +82,7 @@ export default function Skills() {
           enableBlur
           blurStrength={4}
         >
-          <h2 className="w-full text-left text-[9cqw] lg:text-[5cqw] leading-[0.958] tracking-[-0.06em] py-8">
+          <h2 className="w-full pb-6 text-left text-[min(9cqw,3.25rem)] leading-[0.958] tracking-[-0.06em] lg:py-8 lg:text-[5cqw]">
             <span className="block italic">Bringing</span>
             <span className="block whitespace-nowrap font-bold">
               ide
@@ -100,20 +106,20 @@ export default function Skills() {
             </span>
           </h2>
           <div className="flex w-full flex-col gap-4 text-left lg:w-3/4 lg:pr-16">
-            <p className="max-w-md  lg:max-w-none lg:text-justify text-xs leading-normal sm:text-xs md:text-sm lg:text-base">
+            <p className="text-xs leading-normal md:text-sm lg:text-justify lg:text-base">
               These are the tools I use — from <strong>prototyping </strong>to
               writing clean code and managing infrastructure to debugging,
               automation, and deployment.
             </p>
-            <div className="other-skills py-4 text-left">
-              <h3 className="max-w-full font-bold text-xs leading-normal sm:text-xs md:text-sm lg:max-w-none lg:text-justify lg:text-base">
+            <div className="other-skills py-2 text-left lg:py-4">
+              <h3 className="text-xs font-bold leading-normal md:text-sm lg:text-base">
                 Other Skills
               </h3>
-              <ul className="mt-4 flex flex-wrap items-start justify-start gap-3 lg:mt-[0.5cqw] lg:w-[33cqw] lg:justify-start lg:gap-x-[1cqw] lg:gap-y-[1.1cqw]">
+              <ul className="mt-3 flex flex-wrap items-start justify-start gap-2 lg:mt-[0.5cqw] lg:w-[33cqw] lg:gap-x-[1cqw] lg:gap-y-[1.1cqw]">
                 {otherSkills.map((skill) => (
                   <li
                     key={skill}
-                    className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2 text-sm font-bold leading-5 text-white transition hover:-translate-y-1 hover:border-[#F4F2EC] hover:bg-[#F4F2EC] hover:text-[#0D0F14] md:text-sm md:hover:border-[#0D0F14] md:hover:bg-[#0D0F14] md:hover:text-white lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
+                    className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2.5 text-[11px] leading-5 text-white transition hover:-translate-y-1 hover:border-[#F4F2EC] hover:bg-[#F4F2EC] hover:text-[#0D0F14] md:text-xs md:hover:border-[#0D0F14] md:hover:bg-[#0D0F14] md:hover:text-white lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
                   >
                     {skill}
                   </li>
@@ -124,9 +130,11 @@ export default function Skills() {
         </Reveal>
 
         {/* "What tools do i use?" label */}
-        <div className="flex flex-row items-start gap-1 mx-auto mt-12 animate-float w-fit lg:absolute lg:left-[10.5%] lg:top-[20%] lg:m-0">
-          <p className="mt-1 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-[#F4F2EC] md:px-8 md:text-sm lg:w-full lg:px-4 lg:text-[max(10px,0.8cqw)] lg:leading-normal">
-            Hover over the folders to see what tools I use.
+        <div className="mx-auto flex w-fit animate-float flex-row items-start gap-1 lg:absolute lg:left-[10.5%] lg:top-[20%] lg:m-0">
+          <p className="mt-1 rounded-lg bg-brand px-3 py-1.5 text-[11px] font-semibold text-[#F4F2EC] md:px-4 md:py-2 md:text-xs lg:w-full lg:text-[max(10px,0.8cqw)] lg:leading-normal">
+            <span className="lg:hidden">Tap</span>
+            <span className="hidden lg:inline">Hover over</span> the folders to
+            see what tools I use.
           </p>
 
           <svg
@@ -134,7 +142,7 @@ export default function Skills() {
             height="26"
             viewBox="0 0 26 26"
             aria-hidden="true"
-            className="size-5 shrink-0 -rotate-[-160deg]  lg:size-[max(18px,1.4cqw)]"
+            className="size-4 shrink-0 rotate-[160deg] md:size-5 lg:size-[max(18px,1.4cqw)]"
           >
             <path
               d="M3 2 21 10 12.5 12.5 10 21Z"
@@ -144,7 +152,8 @@ export default function Skills() {
             />
           </svg>
         </div>
-        <ul className="grid grid-cols-2 gap-8 px-6 pt-10 sm:grid-cols-4 lg:contents">
+
+        <ul className="grid w-full max-w-md grid-cols-2 justify-items-center gap-6 sm:max-w-2xl sm:grid-cols-4 lg:contents">
           {folders.map((folder) => (
             <FolderHoverCard key={folder.label.join(" ")} folder={folder} />
           ))}
