@@ -1,7 +1,7 @@
-import Asset from "../elements/Asset";
+import { useEffect, useRef, useState } from "react";
 import Letter from "../../components/elements/Letter";
 import Reveal from "../../components/elements/Reveal";
-import FolderHoverCard, { type Folder } from "../elements/FolderHoverCard";
+import FolderFloat from "../elements/FolderFloat";
 
 const otherSkills = [
   "Willingness to learn",
@@ -11,13 +11,17 @@ const otherSkills = [
   "Collaborative",
 ];
 
-// "position" places each folder on large screens.
-// Edit "summary" and "tools" to change what each hover card shows.
+type Folder = {
+  label: string;
+  /** Where the folder's centre sits on large screens */
+  position: string;
+  tools: string[];
+};
+
 const folders: Folder[] = [
   {
-    label: ["Frontend", "Development"],
-    position: "lg:left-[62%] lg:top-[18.5%]",
-    summary: "Building responsive interfaces.",
+    label: "Frontend Development",
+    position: "lg:left-[64.2%] lg:top-[18.5%]",
     tools: [
       "HTML",
       "CSS",
@@ -28,24 +32,102 @@ const folders: Folder[] = [
     ],
   },
   {
-    label: ["Prototyping"],
-    position: "lg:left-[57.15%] lg:top-[45%]",
-    summary: "Turning ideas into clickable screens.",
+    label: "Prototyping",
+    position: "lg:left-[59.4%] lg:top-[45%]",
     tools: ["Figma", "Wireframes", "Mobile screens", "Web screens"],
   },
   {
-    label: ["Quality", "Assurance"],
-    position: "lg:left-[86.4%] lg:top-[11.3%]",
-    summary: "Checking that things work and make sense.",
+    label: "Quality Assurance",
+    position: "lg:left-[88.6%] lg:top-[11.3%]",
     tools: ["UI/UX audits", "Usability walkthroughs", "JMeter", "WAVE Tool"],
   },
   {
-    label: ["UI/UX"],
-    position: "lg:left-[88.9%] lg:top-[71.5%]",
-    summary: "Designing for the people who use it.",
+    label: "UI/UX",
+    position: "lg:left-[91%] lg:top-[71.5%]",
     tools: ["Figma", "Style guides", "Design handoff"],
   },
 ];
+
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(Math.max(v, lo), hi);
+
+type Fit = { width: number; spread: number; openDown: boolean };
+
+/** Places one FolderFloat and sizes it from where it sits in the section. */
+function SkillFolder({ folder }: { folder: Folder }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const [fit, setFit] = useState<Fit>({
+    width: 120,
+    spread: 82,
+    openDown: false,
+  });
+
+  useEffect(() => {
+    const li = ref.current;
+    const section = li?.closest("section");
+    if (!li || !section) return;
+
+    const measure = () => {
+      const s = section.getBoundingClientRect();
+      const r = li.getBoundingClientRect();
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const center = r.left + r.width / 2 - s.left;
+
+      const next: Fit = {
+        width: desktop ? Math.round(clamp(s.width * 0.085, 96, 160)) : 120,
+        // narrower near the edges, so tags don't get cut off
+        spread: Math.round(
+          clamp(Math.min(center, s.width - center) - 28, 82, 180),
+        ),
+        // folders near the top open downward
+        openDown: desktop && r.top - s.top < s.height * 0.3,
+      };
+
+      setFit((prev) =>
+        prev.width === next.width &&
+        prev.spread === next.spread &&
+        prev.openDown === next.openDown
+          ? prev
+          : next,
+      );
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(section);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <li
+      ref={ref}
+      className={`relative z-10 flex justify-center has-[[data-open]]:z-30 lg:absolute lg:-translate-x-1/2 ${folder.position}`}
+    >
+      <FolderFloat
+        // remount on size changes so the tags are measured again
+        key={`${fit.width}-${fit.spread}-${fit.openDown}`}
+        items={folder.tools}
+        label={folder.label}
+        sublabel={`${folder.tools.length} tools`}
+        trigger="click"
+        closeOnSelect={false}
+        width={fit.width}
+        height={Math.round(fit.width * 0.74)}
+        radius={Math.round(fit.width * 0.08)}
+        spread={fit.spread}
+        lift={22}
+        openDown={fit.openDown}
+        folderColor="#0036b3"
+        frontColor="#004FFF"
+        paperColor="#e0e9ff"
+        itemColor="#004FFF"
+        itemTextColor="#ffffff"
+        labelColor="#ffffff"
+        className="text-[11px]! lg:text-[clamp(11px,0.85cqw,14px)]!"
+      />
+    </li>
+  );
+}
 
 export default function Skills() {
   return (
@@ -119,7 +201,7 @@ export default function Skills() {
                 {otherSkills.map((skill) => (
                   <li
                     key={skill}
-                    className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2.5 text-[11px] leading-5 text-white transition hover:-translate-y-1 hover:border-[#F4F2EC] hover:bg-[#F4F2EC] hover:text-[#0D0F14] md:text-xs md:hover:border-[#0D0F14] md:hover:bg-[#0D0F14] md:hover:text-white lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
+                    className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2.5 text-[12px] leading-5 text-white transition hover:-translate-y-1 hover:border-[#F4F2EC] hover:bg-[#F4F2EC] hover:text-[#0D0F14] md:text-xs md:hover:border-[#0D0F14] md:hover:bg-[#0D0F14] md:hover:text-white lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
                   >
                     {skill}
                   </li>
@@ -130,11 +212,11 @@ export default function Skills() {
         </Reveal>
 
         {/* "What tools do i use?" label */}
-        <div className="mx-auto flex w-fit animate-float flex-row items-start gap-1 lg:absolute lg:left-[10.5%] lg:top-[20%] lg:m-0">
+        {/* <div className="mx-auto flex w-fit animate-float flex-row items-start gap-1 lg:absolute lg:left-[10.5%] lg:top-[20%] lg:m-0">
           <p className="mt-1 rounded-lg bg-brand px-3 py-1.5 text-[11px] font-semibold text-[#F4F2EC] md:px-4 md:py-2 md:text-xs lg:w-full lg:text-[max(10px,0.8cqw)] lg:leading-normal">
             <span className="lg:hidden">Tap</span>
-            <span className="hidden lg:inline">Hover over</span> the folders to
-            see what tools I use.
+            <span className="hidden lg:inline">Click</span> the folders to see
+            what tools I use.
           </p>
 
           <svg
@@ -151,11 +233,11 @@ export default function Skills() {
               style={{ fill: "var(--color-brand)" }}
             />
           </svg>
-        </div>
+        </div> */}
 
-        <ul className="grid w-full max-w-md grid-cols-2 justify-items-center gap-6 sm:max-w-2xl sm:grid-cols-4 lg:contents">
+        <ul className="grid w-full max-w-md grid-cols-2 justify-items-center gap-x-4 gap-y-6 sm:max-w-2xl sm:grid-cols-4 lg:contents">
           {folders.map((folder) => (
-            <FolderHoverCard key={folder.label.join(" ")} folder={folder} />
+            <SkillFolder key={folder.label} folder={folder} />
           ))}
         </ul>
       </div>
