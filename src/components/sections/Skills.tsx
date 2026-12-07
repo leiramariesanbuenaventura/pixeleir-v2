@@ -37,7 +37,7 @@ const folders: Folder[] = [
     label: ["Quality", "Assurance"],
     position: "lg:left-[86.4%] lg:top-[11.3%]",
     summary: "Checking that things work and make sense.",
-    tools: ["UI/UX audits", "Usability walkthroughs", "Sample tool"],
+    tools: ["UI/UX audits", "Usability walkthroughs", "JMeter", "WAVE Tool"],
   },
   {
     label: ["UI/UX"],

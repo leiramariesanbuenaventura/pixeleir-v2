@@ -17,38 +17,43 @@ const projects: {
 }[] = [
   {
     image: "project1",
-    type: "Personal",
+    type: "Academic",
     color: "#8a38f5",
-    title: "Sample Project One",
-    subtitle: "Mobile app",
+    title: "CastCrew",
+    subtitle:
+      "A Workforce Management System for a cleaning company. A web application that allows the company to manage their workforce, including scheduling, time tracking, and payroll.",
   },
   {
     image: "project2",
-    type: "Academic",
+    type: "Personal",
     color: "#ffc300",
-    title: "Sample Project Two",
-    subtitle: "Web system",
+    title: "Orbit",
+    subtitle:
+      "The concept emphasizes that while the job application process may involve multiple attempts, waiting periods, and occasional setbacks, having a centralized system helps bring direction and organization to the experience.",
   },
   {
     image: "project3",
-    type: "Personal",
+    type: "Academic",
     color: "#2166ff",
-    title: "Sample Project Three",
-    subtitle: "UI/UX design",
+    title: "Ready Seat Go",
+    subtitle:
+      "A centralized web-based platform for managing school event reservations, streamlining seat allocation, booking oversight, and event coordination.",
   },
   {
     image: "project4",
     type: "Academic",
     color: "#ffc300",
-    title: "Sample Project Four",
-    subtitle: "Capstone",
+    title: "Ready Seat Go - Mobile Application",
+    subtitle:
+      "A convenient mobile reservation app that lets users easily browse school events, reserve seats, and manage their bookings on the go.",
   },
   {
     image: "project5",
     type: "Personal",
     color: "#8a38f5",
-    title: "Sample Project Five",
-    subtitle: "Landing page",
+    title: "Pixeleir",
+    subtitle:
+      "A creative portfolio showcasing my journey in web development and UI/UX design, blending technology, functionality, and visual storytelling into one interactive experience.",
   },
 ];
 
@@ -137,37 +142,6 @@ export default function Projects() {
           </h2>
         </Reveal>
 
-        {/* This box sets how big the carousel area is */}
-        {/* <div className="relative mt-6 w-full h-[420px] sm:h-[480px] lg:absolute lg:inset-x-0 lg:top-[36%] lg:mt-0 lg:h-[54%]">
-          <FlexCarousel
-            items={items}
-            preset="liquid"
-            intro="rise"
-            cardHeight={0.6}
-            gap={8}
-            squeeze={0.2}
-            focusOnClick
-            captions
-            fit="portrait"
-            radius={16}
-            lensWidth={0.98}
-            lensHeight={1.18}
-            tilt={-75}
-            roundness={0.74}
-            bend={0.55}
-            reach={0.31}
-            curl="fall"
-            dispersion={0.46}
-            liquid={0.76}
-            followCursor={false}
-            autoplay={false}
-            interval={4}
-            // lets visitors keep scrolling the page while over the carousel
-            captureWheel={false}
-            className="overscroll-auto!"
-          />
-        </div> */}
-
         <div className="relative mt-6 h-[420px] w-full sm:h-[480px] lg:absolute lg:inset-x-0 lg:top-[34%] lg:mt-0 lg:h-[62%]">
           <CircularCarousel
             items={slides}
@@ -196,11 +170,6 @@ export default function Projects() {
             cornerRadius={12}
           />
         </div>
-
-        {/* <p className="mt-8 max-w-xl px-6 text-xs leading-normal sm:text-xs md:text-sm lg:text-base lg:absolute lg:left-[22.86%] lg:top-[88.8%] lg:m-0 lg:w-[57.3%] lg:max-w-none px-24 lg:px-0 lg:text-justify">
-          These are my <strong>outputs mix</strong>, mix of things I've built to
-          learn, to ship, and to solve real problems, on my own and with teams.
-        </p> */}
       </div>
     </section>
   );

@@ -224,9 +224,10 @@ function StickyNote({
 
 function MenuCard() {
   const rows = [
-    { label: "UI Design", key: "V", checked: true },
-    { label: "Front-end", key: "H", checked: false },
+    { label: "UI/UX Design", key: "V", checked: false },
+    { label: "Front-end", key: "H", checked: true },
     { label: "Prototyping", key: "K", checked: false },
+    { label: "Development", key: "K", checked: true },
   ];
   return (
     <div
@@ -405,7 +406,7 @@ const svgSlots: (CanvasItem | null)[] = [
     id: "svg-1",
     asset: "deskSvg1",
     x: "84%",
-    y: "31%",
+    y: "39%",
     size: [100, 100],
     rotate: 2,
   }),
