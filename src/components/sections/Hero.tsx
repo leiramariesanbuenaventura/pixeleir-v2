@@ -14,8 +14,12 @@ export default function Hero() {
         {/* DESK SCATTER: draggable 3D desk objects (decorative layer) */}
         <DeskScatter />
 
-        {/* NAVBAR */}
-        <div className="absolute inset-x-0 top-0 z-20 flex w-full justify-center px-4 py-8">
+        {/*
+          NAVBAR and BODY use pointer-events-none so their empty areas let
+          drags reach the desk objects. Only links, buttons and the menu list
+          take pointer input.
+        */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex w-full justify-center px-4 py-5 sm:py-8 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_ul]:pointer-events-auto">
           <PillNav
             logo={assets.logo}
             logoAlt="Pixeleir Logo"
@@ -43,8 +47,8 @@ export default function Hero() {
         </div>
 
         {/* BODY */}
-        <div className="relative flex flex-col justify-center items-center gap-4 w-full lg:absolute lg:inset-x-0">
-          <p className="text-xs font-bold leading-normal sm:text-xs md:text-sm lg:text-base">
+        <div className="pointer-events-none relative z-[15] flex w-full flex-col items-center justify-center gap-4 lg:z-auto">
+          <p className="text-xs font-bold leading-normal md:text-sm lg:text-base">
             Hey,{" "}
             <em>
               I’m <span className="text-[#004FFF]">Lei</span>
@@ -52,7 +56,7 @@ export default function Hero() {
             .
           </p>
 
-          <h1 className="text-[9cqw] font-bold leading-[0.958] tracking-[-0.06em] lg:mt-[2.5cqw] lg:text-[5cqw]">
+          <h1 className="text-[min(9cqw,3.25rem)] font-bold leading-[0.958] tracking-[-0.06em] lg:mt-[2.5cqw] lg:text-[5cqw]">
             <span className="block whitespace-nowrap">
               S
               <Letter
@@ -108,7 +112,7 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-balance  lg:mt-[3.6cqw] lg:max-w-none text-xs leading-normal sm:text-xs md:text-sm lg:text-base">
+          <p className="mx-auto mt-4 max-w-xs text-balance text-xs leading-normal sm:max-w-xl md:text-sm lg:mt-[3.6cqw] lg:max-w-none lg:text-base">
             <strong className="text-[#004FFF]">Frontend</strong> by foundation,{" "}
             <strong className="text-[#004FFF]">Full-Stack</strong> by ambition.
             <em className="block">
@@ -117,10 +121,10 @@ export default function Hero() {
             </em>
           </p>
 
-          <div className="py-8 flex flex-row justify-center gap-4">
+          <div className="flex flex-row flex-wrap justify-center gap-3 py-8 [zoom:0.75] sm:gap-4 md:[zoom:0.85] lg:[zoom:1] [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
             <ButtonRounded
               label="See selected works"
-              href="#aboutme"
+              href="#projects"
               variant="solid"
               color="blue"
               showIcon={false}

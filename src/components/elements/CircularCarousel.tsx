@@ -290,7 +290,6 @@ const OVERLAP = 2.5;
 const DRAG_THRESHOLD = 5;
 const SPRING = 118;
 const SETTLE_SPEED = 9;
-const CAPTION_SPACE = 76;
 const SWAP_LENGTH = 700;
 const SWAP_SPREAD = 420;
 const TO_RAD = Math.PI / 180;
@@ -427,6 +426,7 @@ const CircularCarousel = ({
   }, [along, axis, curveValue, layout.inward, radius]);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -575,9 +575,11 @@ const CircularCarousel = ({
 
   useLayoutEffect(() => {
     const root = rootRef.current;
+    const view = viewRef.current;
     const stage = stageRef.current;
     const camera = cameraRef.current;
     const ring = ringRef.current;
+    if (!root || !view || !stage || !camera || !ring) return undefined;
     if (!root || !stage || !camera || !ring) return undefined;
     const state = stateRef.current;
     let raf = 0;
@@ -588,11 +590,10 @@ const CircularCarousel = ({
 
     const measure = () => {
       const s = settingsRef.current;
-      const rect = root.getBoundingClientRect();
+      const rect = view.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const room = s.captions ? CAPTION_SPACE : 0;
       const width = rect.width * 0.94;
-      const height = (rect.height - room) * 0.92;
+      const height = rect.height * 0.92;
       const P = s.perspective;
       let minX = Infinity;
       let maxX = -Infinity;
@@ -636,7 +637,7 @@ const CircularCarousel = ({
       const spanY = Math.max(maxY - minY, 1);
       const fit = Math.min(1, width / spanX, height / spanY);
       state.fit = fit;
-      state.shift = -((minY + maxY) / 2) * fit - room / 2;
+      state.shift = -((minY + maxY) / 2) * fit;
       state.drop =
         s.axis === "x"
           ? (rect.width / fit) * 0.55 + s.cardW
@@ -857,7 +858,7 @@ const CircularCarousel = ({
       measure();
       wake();
     });
-    resize.observe(root);
+    resize.observe(view);
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -1161,7 +1162,7 @@ const CircularCarousel = ({
   return (
     <div
       ref={rootRef}
-      className={`group/cc relative h-full w-full touch-pan-y select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_rgba(128,128,140,0.55)] data-[axis=x]:touch-pan-x data-[draggable]:cursor-grab data-[dragging]:cursor-grabbing ${className}`.trim()}
+      className={`group/cc relative flex flex-col h-full w-full touch-pan-y select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_rgba(128,128,140,0.55)] data-[axis=x]:touch-pan-x data-[draggable]:cursor-grab data-[dragging]:cursor-grabbing ${className}`.trim()}
       style={
         {
           ...style,
@@ -1189,7 +1190,8 @@ const CircularCarousel = ({
       onKeyDown={handleKeyDown}
     >
       <div
-        className="absolute inset-0"
+        ref={viewRef}
+        className="relative min-h-0 flex-1 overflow-hidden"
         style={
           MASKS[shape]
             ? { maskImage: MASKS[shape], WebkitMaskImage: MASKS[shape] }
@@ -1231,20 +1233,29 @@ const CircularCarousel = ({
       </div>
       {captions && current && (
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-[22px] flex flex-col items-center gap-1.5 px-4 text-center animate-[circular-carousel-reveal_900ms_ease_both] motion-reduce:animate-none"
+          className="pointer-events-none relative flex shrink-0 flex-col items-center gap-1.5 px-4 pb-[22px] pt-3 text-center animate-[circular-carousel-reveal_900ms_ease_both] motion-reduce:animate-none"
           aria-hidden="true"
         >
-          <span
-            key={active}
-            className="flex max-w-full flex-col items-center text-[15px] font-bold leading-[1.35] animate-[circular-carousel-title_520ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
-          >
-            {current.title || current.alt}
-            {current.subtitle && (
-              <span className="font-normal py-4 w-1/2 opacity-60">
-                {current.subtitle}
+          {/* All captions share one grid cell, so the tallest one sets the height */}
+          <div className="grid w-full">
+            {list.map((item, index) => (
+              <span
+                key={index === active ? `active-${index}` : index}
+                className={`flex w-full flex-col items-center text-[15px] font-bold leading-[1.35] [grid-area:1/1] ${
+                  index === active
+                    ? "animate-[circular-carousel-title_520ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+                    : "invisible"
+                }`}
+              >
+                {item.title || item.alt}
+                {item.subtitle && (
+                  <span className="w-full py-2 font-normal opacity-60 sm:w-1/2 sm:py-4">
+                    {item.subtitle}
+                  </span>
+                )}
               </span>
-            )}
-          </span>
+            ))}
+          </div>
           <span className="inline-flex items-center gap-[3px] text-[12px] leading-none tabular-nums opacity-50">
             <Digits value={active + 1} />
             <span className="opacity-60">/</span>

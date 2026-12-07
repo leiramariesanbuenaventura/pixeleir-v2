@@ -5,29 +5,26 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
   type Ref,
 } from "react";
-import { BLUE, PAPER, PANEL, deskItems, type CanvasItem } from "./DeskItems";
+import { BLUE, deskItems, type CanvasItem } from "./DeskItems";
 
 /**
  * DeskScatter — the interactive hero canvas.
  * Drop it as the first child of the hero's `relative` wrapper. No dependencies.
- * What lives on the canvas is edited in deskItems.tsx.
+ * What lives on the canvas is edited in DeskItems.tsx.
  *
- * ≥ 1024px
- *   • a grid that scales with the screen and moves with the canvas
- *   • drag any object (stays inside the canvas, lifts and comes to the front)
+ * All screen sizes
+ *   • drag any object (it lifts and comes to the front)
  *   • drag the empty background to pan, with a little momentum
- *   • arrow panels at the edges glide the view; they hide at the limits
  *   • "Reset view" re-centres the view and returns every object
- *   • double-click an object to send just that one back
+ *   • double-click / double-tap an object to send just that one back
  * < 1024px
- *   • nothing is draggable and no listeners are attached; the grid stays as a
- *     static backdrop and a small non-interactive strip shows `mobile` items.
+ *   • objects are smaller and use the positions in SMALL_POSITIONS
+ *   • the canvas pans sideways only, so vertical swipes still scroll the page
  *
- * The layer never blocks your text or buttons: only objects, the arrow panels
- * and empty background (via a listener on the hero) respond to the pointer.
+ * The layer never blocks your text or buttons: only objects, the toolbar and
+ * empty background (via a listener on the hero) respond to the pointer.
  */
 
 /* ------------------------------ settings ---------------------------- */
@@ -35,16 +32,19 @@ import { BLUE, PAPER, PANEL, deskItems, type CanvasItem } from "./DeskItems";
 const DESKTOP = "(min-width: 1024px)";
 /** How far the canvas extends past each edge, as a fraction of the hero. */
 const RANGE = { x: 0.4, y: 0.35 };
-/** How far one arrow click moves the view, as a fraction of the hero. */
-const STEP = { x: 0.35, y: 0.4 };
-/** Grid line colour (r, g, b) and cell size. Cells scale with the viewport. */
+/** Resting positions under 1024px, by item id. Others keep their own x / y. */
+const SMALL_POSITIONS: Record<string, { x: string; y: string }> = {
+  comment: { x: "4%", y: "12%" },
+  sticky: { x: "74%", y: "13%" },
+  cursor: { x: "40%", y: "17%" },
+  notebook: { x: "5%", y: "76%" },
+  menu: { x: "62%", y: "76%" },
+  "svg-1": { x: "43%", y: "75%" },
+  "svg-2": { x: "33%", y: "82%" },
+};
+/** Grid line colour (r, g, b). */
 const LINE = "244, 242, 236";
-const LINE_ALPHA = 0.07; // every grid line, here and in the arrow panels
-
-// ...after `const clamp = ...`
-/** Cell size in whole pixels, scales with the viewport (26–56px). */
-const cellFor = (width: number) => Math.round(clamp(width * 0.032, 26, 56));
-const CELL = "clamp(26px, 3.2vw, 56px)";
+const LINE_ALPHA = 0.07;
 
 const IGNORE =
   'a, button, input, textarea, select, label, summary, [role="button"], [data-canvas-item], [data-no-pan]';
@@ -53,6 +53,9 @@ let topZ = 20; // shared "which object is on top" counter
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(v, lo), hi);
+
+/** Cell size in whole pixels, scales with the viewport (26–56px). */
+const cellFor = (width: number) => Math.round(clamp(width * 0.032, 26, 56));
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(
@@ -126,6 +129,8 @@ function CanvasObject({
   onGrab: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  /** The scaled element: its box matches what you actually see. */
+  const bodyRef = useRef<HTMLDivElement>(null);
   const off = useRef({ x: 0, y: 0 });
   const drag = useRef<Drag | null>(null);
   const [active, setActive] = useState(false);
@@ -140,12 +145,13 @@ function CanvasObject({
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const el = ref.current;
-    if (!el) return;
+    const body = bodyRef.current;
+    if (!el || !body) return;
     onGrab(); // stop any pan momentum
     el.setPointerCapture(e.pointerId);
 
     const w = getWorld();
-    const r = el.getBoundingClientRect();
+    const r = body.getBoundingClientRect();
     const slack = 24;
     const { x, y } = off.current;
     drag.current = {
@@ -192,9 +198,8 @@ function CanvasObject({
     <div
       ref={ref}
       data-canvas-item={item.id}
-      className={`absolute w-max touch-none select-none ${
-        draggable ? "pointer-events-auto cursor-grab" : "pointer-events-none"
-      }`}
+      // the unscaled wrapper ignores the pointer; only the visible body is hit
+      className="pointer-events-none absolute w-max touch-none select-none"
       style={{ left: item.x, top: item.y, zIndex: z }}
       {...(draggable && {
         onPointerDown,
@@ -209,8 +214,11 @@ function CanvasObject({
       onDragStart={(e) => e.preventDefault()}
     >
       <div
+        ref={bodyRef}
         className={`transition-transform duration-150 ease-out ${
-          active ? "cursor-grabbing" : ""
+          draggable
+            ? `pointer-events-auto ${active ? "cursor-grabbing" : "cursor-grab"}`
+            : ""
         }`}
         style={{
           transform: `scale(calc(var(--s) * ${active ? 1.04 : 1}))`,
@@ -225,72 +233,9 @@ function CanvasObject({
   );
 }
 
-/* ------------------------------ arrow panels ------------------------ */
-
-const ARROWS = {
-  left: "M14 5 7 12l7 7",
-  right: "m10 5 7 7-7 7",
-  up: "M5 14l7-7 7 7",
-  down: "m5 10 7 7 7-7",
-} as const;
-
-type Dir = keyof typeof ARROWS;
-
-const miniGrid = `linear-gradient(rgba(${LINE}, ${LINE_ALPHA}) 1px, transparent 1px), linear-gradient(90deg, rgba(${LINE}, ${LINE_ALPHA}) 1px, transparent 1px)`;
-const panelStyle = {
-  "--accent": BLUE,
-  background: PANEL,
-  backgroundImage: miniGrid,
-  backgroundSize: "8px 8px",
-  color: PAPER,
-  borderColor: `rgba(${LINE}, 0.14)`,
-} as CSSProperties;
-
-const chipPlace: Record<Dir, string> = {
-  left: "left-4 top-1/2 -translate-y-1/2",
-  right: "right-4 top-1/2 -translate-y-1/2",
-  up: "left-1/2 top-[104px] -translate-x-1/2",
-  down: "bottom-[76px] left-1/2 -translate-x-1/2",
-};
-
-function ArrowPanel({
-  dir,
-  enabled,
-  onClick,
-}: {
-  dir: Dir;
-  enabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={`Pan canvas ${dir}`}
-      disabled={!enabled}
-      onClick={onClick}
-      className={`pointer-events-auto absolute grid size-10 place-items-center rounded-xl border transition-[opacity,border-color,color] duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-0 ${chipPlace[dir]}`}
-      style={panelStyle}
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d={ARROWS[dir]} />
-      </svg>
-    </button>
-  );
-}
-
 /* -------------------------------- canvas ---------------------------- */
 
-function Canvas({ items }: { items: CanvasItem[] }) {
+function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
   const layerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -298,12 +243,6 @@ function Canvas({ items }: { items: CanvasItem[] }) {
   const lim = useRef({ x: 0, y: 0 });
   const raf = useRef(0);
   const reduce = useRef(false);
-  const [can, setCan] = useState({
-    left: false,
-    right: false,
-    up: false,
-    down: false,
-  });
   const [resetKey, setResetKey] = useState(0);
 
   /** The one place that moves the canvas (and the grid with it). */
@@ -315,20 +254,6 @@ function Canvas({ items }: { items: CanvasItem[] }) {
       worldRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
     gridRef.current?.style.setProperty("--px", `${Math.round(cx)}px`);
     gridRef.current?.style.setProperty("--py", `${Math.round(cy)}px`);
-    const next = {
-      left: cx < lim.current.x - 1,
-      right: cx > -lim.current.x + 1,
-      up: cy < lim.current.y - 1,
-      down: cy > -lim.current.y + 1,
-    };
-    setCan((p) =>
-      p.left === next.left &&
-      p.right === next.right &&
-      p.up === next.up &&
-      p.down === next.down
-        ? p
-        : next,
-    );
   }, []);
 
   const stop = useCallback(() => {
@@ -336,7 +261,7 @@ function Canvas({ items }: { items: CanvasItem[] }) {
     raf.current = 0;
   }, []);
 
-  /** Ease towards a target (arrow buttons, reset). */
+  /** Ease towards a target (reset). */
   const glide = useCallback(
     (tx: number, ty: number) => {
       stop();
@@ -406,16 +331,19 @@ function Canvas({ items }: { items: CanvasItem[] }) {
   useEffect(() => {
     const el = layerRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
+    const update = () => {
       lim.current = {
         x: el.clientWidth * RANGE.x,
-        y: el.clientHeight * RANGE.y,
+        // no vertical canvas on small screens: swipes there scroll the page
+        y: compact ? 0 : el.clientHeight * RANGE.y,
       };
       setPan(pan.current.x, pan.current.y);
-    });
+    };
+    update();
+    const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [setPan]);
+  }, [compact, setPan]);
 
   // Drag the empty background to pan. The listener sits on the hero, so the
   // text and buttons above the layer keep working: we simply ignore them.
@@ -507,15 +435,6 @@ function Canvas({ items }: { items: CanvasItem[] }) {
     };
   }, [coast, setPan, stop]);
 
-  const go = (dx: number, dy: number) => {
-    const el = layerRef.current;
-    if (!el) return;
-    glide(
-      pan.current.x + dx * el.clientWidth * STEP.x,
-      pan.current.y + dy * el.clientHeight * STEP.y,
-    );
-  };
-
   const resetView = () => {
     glide(0, 0);
     setResetKey((k) => k + 1); // remounts the objects → back to their spots
@@ -537,12 +456,13 @@ function Canvas({ items }: { items: CanvasItem[] }) {
         />
         <div
           ref={worldRef}
-          className="absolute inset-0 [--s:0.8] will-change-transform xl:[--s:1]"
+          className="absolute inset-0 [--s:0.45] will-change-transform sm:[--s:0.6] md:[--s:0.65] lg:[--s:0.8] xl:[--s:1]"
         >
           {items.map((item) => (
             <CanvasObject
-              key={`${item.id}-${resetKey}`}
-              item={item}
+              // remounts on reset and when crossing the desktop breakpoint
+              key={`${item.id}-${resetKey}-${compact}`}
+              item={compact ? { ...item, ...SMALL_POSITIONS[item.id] } : item}
               getWorld={getWorld}
               onGrab={stop}
             />
@@ -553,12 +473,12 @@ function Canvas({ items }: { items: CanvasItem[] }) {
       <nav
         aria-label="Canvas navigation"
         className="pointer-events-none absolute inset-0 z-30"
+        style={{ "--accent": BLUE } as CSSProperties}
       >
-        <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-2xl border-none py-8">
-          <span className="flex items-center gap-2 pl-3 pr-2 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
+        <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-2xl border-none lg:py-8">
+          <span className="flex items-center gap-1.5 pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.12em] opacity-70 md:text-[10px] lg:gap-2 lg:pl-3 lg:pr-2 lg:text-[11px] lg:tracking-[0.16em]">
             <svg
-              width="14"
-              height="14"
+              className="size-2.5 md:size-3 lg:size-3.5"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -575,46 +495,13 @@ function Canvas({ items }: { items: CanvasItem[] }) {
           <button
             type="button"
             onClick={resetView}
-            className="h-9 rounded-xl px-3 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
+            className="h-8 rounded-xl px-2 text-[9px] font-semibold uppercase tracking-[0.12em] md:text-[10px] lg:h-9 lg:px-3 lg:text-[11px] lg:tracking-[0.16em] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
           >
             Reset view
           </button>
         </div>
       </nav>
     </>
-  );
-}
-
-/* ---------------------------- small screens ------------------------- */
-
-/** Under 1024px: no dragging, just a quiet static strip of `mobile` items. */
-function MobileStrip({ items }: { items: CanvasItem[] }): ReactNode {
-  const shown = items.filter((i) => i.mobile && i.size);
-  if (!shown.length) return null;
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none order-last mt-2 flex w-full flex-wrap items-end justify-center gap-3"
-    >
-      {shown.map((i) => {
-        const s = i.mobileScale ?? 0.42;
-        const [w, h] = i.size!;
-        return (
-          <div key={i.id} style={{ width: w * s, height: h * s }}>
-            <div
-              style={{
-                width: w,
-                height: h,
-                transform: `scale(${s}) rotate(${i.rotate ?? 0}deg)`,
-                transformOrigin: "top left",
-              }}
-            >
-              {i.content}
-            </div>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 
@@ -626,12 +513,5 @@ export default function DeskScatter({
   items?: CanvasItem[];
 }) {
   const desktop = useMediaQuery(DESKTOP);
-  return desktop ? (
-    <Canvas items={items} />
-  ) : (
-    <>
-      <GridBackdrop />
-      <MobileStrip items={items} />
-    </>
-  );
+  return <Canvas items={items} compact={!desktop} />;
 }
