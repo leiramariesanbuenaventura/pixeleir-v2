@@ -4,6 +4,7 @@ import Skills from "./components/sections/Skills";
 import Projects from "./components/sections/Projects";
 import Contact from "./components/sections/Contact";
 import BehindTheWork from "./components/sections/BehindTheWork";
+import { Analytics } from "@vercel/analytics/next";
 
 export default function App() {
   return (
