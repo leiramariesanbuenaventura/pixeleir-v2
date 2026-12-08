@@ -8,6 +8,7 @@ import {
   type Ref,
 } from "react";
 import { BLUE, deskItems, type CanvasItem } from "./DeskItems";
+import DotField from "./DotField";
 
 /**
  * DeskScatter — the interactive hero canvas.
@@ -19,7 +20,7 @@ import { BLUE, deskItems, type CanvasItem } from "./DeskItems";
  *   • drag the empty background to pan, with a little momentum
  *   • "Reset view" re-centres the view and returns every object
  *   • double-click / double-tap an object to send just that one back
- *   • with a mouse, hovering the hero shifts objects and grid by depth (parallax)
+ *   • with a mouse, hovering the hero shifts objects and dots by depth (parallax)
  * < 1024px
  *   • objects are smaller and use the positions in SMALL_POSITIONS
  *   • the canvas pans sideways only, so vertical swipes still scroll the page
@@ -51,11 +52,13 @@ const DEPTH: Record<string, number> = {
   "svg-2": 12,
 };
 const DEFAULT_DEPTH = 20;
-/** The grid is the furthest layer, so it moves the least. */
-const GRID_DEPTH = 6;
-/** Grid line colour (r, g, b). */
-const LINE = "244, 242, 236";
-const LINE_ALPHA = 0.07;
+/** The dot field is the furthest layer, so it moves the least. */
+const BG_DEPTH = 6;
+/** Dot field preset. */
+const DOT_RADIUS = 1.5;
+const DOT_SPACING = 10;
+/** Distance from one dot to the next; the background repeats at this size. */
+const DOT_STEP = DOT_RADIUS * 2 + DOT_SPACING;
 
 const IGNORE =
   'a, button, input, textarea, select, label, summary, [role="button"], [data-canvas-item], [data-no-pan]';
@@ -64,9 +67,6 @@ let topZ = 20; // shared "which object is on top" counter
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(v, lo), hi);
-
-/** Cell size in whole pixels, scales with the viewport (26–56px). */
-const cellFor = (width: number) => Math.round(clamp(width * 0.032, 26, 56));
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(
@@ -82,38 +82,37 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-/* -------------------------------- grid ------------------------------ */
+/* ----------------------------- dot field ---------------------------- */
 
-function GridBackdrop({ gridRef }: { gridRef?: Ref<HTMLDivElement> }) {
-  const [cell, setCell] = useState(() =>
-    cellFor(typeof window === "undefined" ? 1280 : window.innerWidth),
-  );
-  useEffect(() => {
-    const update = () => setCell(cellFor(window.innerWidth));
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  const line = `rgba(${LINE}, ${LINE_ALPHA})`;
-  const mask =
-    "radial-gradient(ellipse 90% 85% at 50% 50%, #000 45%, transparent 100%)";
-  const style = {
-    backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
-    backgroundSize: `${cell}px ${cell}px`,
-    backgroundPosition:
-      "calc(var(--px, 0px) + var(--gx, 0px)) calc(var(--py, 0px) + var(--gy, 0px))",
-    maskImage: mask,
-    WebkitMaskImage: mask,
-  } as CSSProperties;
+function DotBackdrop({ dotsRef }: { dotsRef?: Ref<HTMLDivElement> }) {
+  // Follows pan + parallax, wrapping every DOT_STEP so it never runs out.
+  const shift = (pan: string, par: string) =>
+    `mod(calc(var(${pan}, 0px) + var(${par}, 0px)), ${DOT_STEP}px)`;
 
   return (
     <div
-      ref={gridRef}
+      ref={dotsRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0"
-      style={style}
-    />
+      className="pointer-events-none absolute z-0"
+      style={{
+        inset: -DOT_STEP, // bleed, so shifting never shows an edge
+        translate: `${shift("--px", "--gx")} ${shift("--py", "--gy")}`,
+      }}
+    >
+      <DotField
+        dotRadius={DOT_RADIUS}
+        dotSpacing={DOT_SPACING}
+        gradientFrom="#F4F2EC"
+        gradientTo="#0D0F14"
+        glowColor="#0D0F14"
+        glowRadius={160}
+        glowIntensity={0.6}
+        baseOpacity={0.2}
+        cursorRadius={220}
+        bulgeStrength={0.3}
+        holdToZoom={false}
+      />
+    </div>
   );
 }
 
@@ -256,22 +255,22 @@ function CanvasObject({
 function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
   const layerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
   const pan = useRef({ x: 0, y: 0 });
   const lim = useRef({ x: 0, y: 0 });
   const raf = useRef(0);
   const reduce = useRef(false);
   const [resetKey, setResetKey] = useState(0);
 
-  /** The one place that moves the canvas (and the grid with it). */
+  /** The one place that moves the canvas (and the dots with it). */
   const setPan = useCallback((x: number, y: number) => {
     const cx = clamp(x, -lim.current.x, lim.current.x);
     const cy = clamp(y, -lim.current.y, lim.current.y);
     pan.current = { x: cx, y: cy };
     if (worldRef.current)
       worldRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    gridRef.current?.style.setProperty("--px", `${Math.round(cx)}px`);
-    gridRef.current?.style.setProperty("--py", `${Math.round(cy)}px`);
+    dotsRef.current?.style.setProperty("--px", `${Math.round(cx)}px`);
+    dotsRef.current?.style.setProperty("--py", `${Math.round(cy)}px`);
   }, []);
 
   const stop = useCallback(() => {
@@ -467,8 +466,8 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
     const write = () => {
       worldRef.current?.style.setProperty("--mx", now.x.toFixed(4));
       worldRef.current?.style.setProperty("--my", now.y.toFixed(4));
-      gridRef.current?.style.setProperty("--gx", `${-now.x * GRID_DEPTH}px`);
-      gridRef.current?.style.setProperty("--gy", `${-now.y * GRID_DEPTH}px`);
+      dotsRef.current?.style.setProperty("--gx", `${-now.x * BG_DEPTH}px`);
+      dotsRef.current?.style.setProperty("--gy", `${-now.y * BG_DEPTH}px`);
     };
     const halt = () => {
       cancelAnimationFrame(frame);
@@ -526,7 +525,7 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
 
   return (
     <>
-      <GridBackdrop gridRef={gridRef} />
+      <DotBackdrop dotsRef={dotsRef} />
 
       <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10">
         {/* soft key light from the top-left (fixed to the screen) */}
@@ -559,7 +558,7 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
         className="pointer-events-none absolute inset-0 z-30"
         style={{ "--accent": BLUE } as CSSProperties}
       >
-        <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-2xl border-none lg:py-8">
+        {/* <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-2xl border-none lg:py-8">
           <span className="flex items-center gap-1.5 pl-2 pr-1 text-[8px] font-semibold uppercase tracking-[0.12em] opacity-70 md:text-[10px] lg:gap-2 lg:pl-3 lg:pr-2 lg:text-[11px] lg:tracking-[0.16em]">
             <svg
               className="size-2.5 md:size-3 lg:size-3.5"
@@ -583,7 +582,7 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
           >
             Reset view
           </button>
-        </div>
+        </div> */}
       </nav>
     </>
   );
