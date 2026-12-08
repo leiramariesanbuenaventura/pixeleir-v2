@@ -19,6 +19,7 @@ import { BLUE, deskItems, type CanvasItem } from "./DeskItems";
  *   • drag the empty background to pan, with a little momentum
  *   • "Reset view" re-centres the view and returns every object
  *   • double-click / double-tap an object to send just that one back
+ *   • with a mouse, hovering the hero shifts objects and grid by depth (parallax)
  * < 1024px
  *   • objects are smaller and use the positions in SMALL_POSITIONS
  *   • the canvas pans sideways only, so vertical swipes still scroll the page
@@ -30,9 +31,7 @@ import { BLUE, deskItems, type CanvasItem } from "./DeskItems";
 /* ------------------------------ settings ---------------------------- */
 
 const DESKTOP = "(min-width: 1024px)";
-/** How far the canvas extends past each edge, as a fraction of the hero. */
 const RANGE = { x: 0.4, y: 0.35 };
-/** Resting positions under 1024px, by item id. Others keep their own x / y. */
 const SMALL_POSITIONS: Record<string, { x: string; y: string }> = {
   comment: { x: "4%", y: "12%" },
   sticky: { x: "74%", y: "13%" },
@@ -42,6 +41,18 @@ const SMALL_POSITIONS: Record<string, { x: string; y: string }> = {
   "svg-1": { x: "43%", y: "75%" },
   "svg-2": { x: "33%", y: "82%" },
 };
+const DEPTH: Record<string, number> = {
+  comment: 28,
+  sticky: 20,
+  cursor: 40,
+  notebook: 16,
+  menu: 24,
+  "svg-1": 34,
+  "svg-2": 12,
+};
+const DEFAULT_DEPTH = 20;
+/** The grid is the furthest layer, so it moves the least. */
+const GRID_DEPTH = 6;
 /** Grid line colour (r, g, b). */
 const LINE = "244, 242, 236";
 const LINE_ALPHA = 0.07;
@@ -90,7 +101,8 @@ function GridBackdrop({ gridRef }: { gridRef?: Ref<HTMLDivElement> }) {
   const style = {
     backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
     backgroundSize: `${cell}px ${cell}px`,
-    backgroundPosition: "var(--px, 0px) var(--py, 0px)",
+    backgroundPosition:
+      "calc(var(--px, 0px) + var(--gx, 0px)) calc(var(--py, 0px) + var(--gy, 0px))",
     maskImage: mask,
     WebkitMaskImage: mask,
   } as CSSProperties;
@@ -200,7 +212,13 @@ function CanvasObject({
       data-canvas-item={item.id}
       // the unscaled wrapper ignores the pointer; only the visible body is hit
       className="pointer-events-none absolute w-max touch-none select-none"
-      style={{ left: item.x, top: item.y, zIndex: z }}
+      style={{
+        left: item.x,
+        top: item.y,
+        zIndex: z,
+        // parallax uses `translate`, so it stacks with the drag `transform`
+        translate: `calc(var(--mx, 0) * ${-(DEPTH[item.id] ?? DEFAULT_DEPTH)}px) calc(var(--my, 0) * ${-(DEPTH[item.id] ?? DEFAULT_DEPTH)}px)`,
+      }}
       {...(draggable && {
         onPointerDown,
         onPointerMove,
@@ -435,6 +453,72 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
     };
   }, [coast, setPan, stop]);
 
+  // Mouse parallax: ease --mx / --my (-1 to 1) towards the pointer position.
+  useEffect(() => {
+    const host = layerRef.current?.parentElement;
+    if (!host) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const target = { x: 0, y: 0 };
+    const now = { x: 0, y: 0 };
+    let frame = 0;
+    let last = 0;
+
+    const write = () => {
+      worldRef.current?.style.setProperty("--mx", now.x.toFixed(4));
+      worldRef.current?.style.setProperty("--my", now.y.toFixed(4));
+      gridRef.current?.style.setProperty("--gx", `${-now.x * GRID_DEPTH}px`);
+      gridRef.current?.style.setProperty("--gy", `${-now.y * GRID_DEPTH}px`);
+    };
+    const halt = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const tick = (t: number) => {
+      const dt = clamp(t - last, 0, 50);
+      last = t;
+      const f = 1 - Math.pow(1 - 0.08, dt / 16.7);
+      now.x += (target.x - now.x) * f;
+      now.y += (target.y - now.y) * f;
+      const done =
+        Math.abs(target.x - now.x) < 0.002 &&
+        Math.abs(target.y - now.y) < 0.002;
+      if (done) Object.assign(now, target);
+      write();
+      frame = done ? 0 : requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const move = (e: PointerEvent) => {
+      // hold still while dragging, so objects stay under the cursor
+      if (e.pointerType !== "mouse" || e.buttons !== 0) return;
+      const r = host.getBoundingClientRect();
+      target.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+      target.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+      start();
+    };
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.buttons !== 0) return;
+      target.x = 0;
+      target.y = 0;
+      start();
+    };
+
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    host.addEventListener("pointerdown", halt);
+    return () => {
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
+      host.removeEventListener("pointerdown", halt);
+      halt();
+    };
+  }, []);
+
   const resetView = () => {
     glide(0, 0);
     setResetKey((k) => k + 1); // remounts the objects → back to their spots
@@ -476,7 +560,7 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
         style={{ "--accent": BLUE } as CSSProperties}
       >
         <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-2xl border-none lg:py-8">
-          <span className="flex items-center gap-1.5 pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.12em] opacity-70 md:text-[10px] lg:gap-2 lg:pl-3 lg:pr-2 lg:text-[11px] lg:tracking-[0.16em]">
+          <span className="flex items-center gap-1.5 pl-2 pr-1 text-[8px] font-semibold uppercase tracking-[0.12em] opacity-70 md:text-[10px] lg:gap-2 lg:pl-3 lg:pr-2 lg:text-[11px] lg:tracking-[0.16em]">
             <svg
               className="size-2.5 md:size-3 lg:size-3.5"
               viewBox="0 0 16 16"
@@ -495,7 +579,7 @@ function Canvas({ items, compact }: { items: CanvasItem[]; compact: boolean }) {
           <button
             type="button"
             onClick={resetView}
-            className="h-8 rounded-xl px-2 text-[9px] font-semibold uppercase tracking-[0.12em] md:text-[10px] lg:h-9 lg:px-3 lg:text-[11px] lg:tracking-[0.16em] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
+            className="h-8 rounded-xl px-2 text-[8px] font-semibold uppercase tracking-[0.12em] md:text-[10px] lg:h-9 lg:px-3 lg:text-[11px] lg:tracking-[0.16em] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
           >
             Reset view
           </button>
