@@ -3,14 +3,6 @@ import Letter from "../../components/elements/Letter";
 import Reveal from "../../components/elements/Reveal";
 import FolderFloat from "../elements/FolderFloat";
 
-const otherSkills = [
-  "Willingness to learn",
-  "Attention to detail",
-  "Quick Learner",
-  "Adaptable",
-  "Collaborative",
-];
-
 type Folder = {
   label: string;
   /** Where the folder's centre sits on large screens */
@@ -149,6 +141,9 @@ export default function Skills() {
           xl:bg-[url('/assets/illustrations/skills-bg/default.svg')]
         "
       >
+        <p className="relative z-10 flex w-full max-w-md items-center justify-center gap-2 text-xs font-bold leading-normal text-[#004FFF] md:max-w-xl md:text-sm lg:absolute lg:left-[11.2%] lg:top-[19%] lg:w-auto lg:max-w-none lg:justify-start lg:text-base">
+          (02) Skills
+        </p>
         <Reveal
           className="w-full max-w-md md:max-w-xl lg:absolute lg:left-[11.2%] lg:top-[25.46%] lg:z-10 lg:w-[42.03%] lg:max-w-none"
           highlightColor=""
@@ -193,47 +188,8 @@ export default function Skills() {
               writing clean code and managing infrastructure to debugging,
               automation, and deployment.
             </p>
-            <div className="other-skills py-2 text-left lg:py-4">
-              <h3 className="text-xs font-bold leading-normal md:text-sm lg:text-base">
-                Other Skills
-              </h3>
-              <ul className="mt-3 flex flex-wrap items-start justify-start gap-2 lg:mt-[0.5cqw] lg:w-[33cqw] lg:gap-x-[1cqw] lg:gap-y-[1.1cqw]">
-                {otherSkills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="flex min-h-6 items-center rounded-full border border-brand bg-brand px-2.5 text-[12px] leading-5 text-white transition hover:-translate-y-1 hover:border-[#F4F2EC] hover:bg-[#F4F2EC] hover:text-[#0D0F14] md:text-xs md:hover:border-[#0D0F14] md:hover:bg-[#0D0F14] md:hover:text-white lg:px-[0.8cqw] lg:py-[0.85cqw] lg:text-[max(10px,0.8cqw)] lg:leading-normal"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </Reveal>
-
-        {/* "What tools do i use?" label */}
-        {/* <div className="mx-auto flex w-fit animate-float flex-row items-start gap-1 lg:absolute lg:left-[10.5%] lg:top-[20%] lg:m-0">
-          <p className="mt-1 rounded-lg bg-brand px-3 py-1.5 text-[11px] font-semibold text-[#F4F2EC] md:px-4 md:py-2 md:text-xs lg:w-full lg:text-[max(10px,0.8cqw)] lg:leading-normal">
-            <span className="lg:hidden">Tap</span>
-            <span className="hidden lg:inline">Click</span> the folders to see
-            what tools I use.
-          </p>
-
-          <svg
-            width="26"
-            height="26"
-            viewBox="0 0 26 26"
-            aria-hidden="true"
-            className="size-4 shrink-0 rotate-[160deg] md:size-5 lg:size-[max(18px,1.4cqw)]"
-          >
-            <path
-              d="M3 2 21 10 12.5 12.5 10 21Z"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-              style={{ fill: "var(--color-brand)" }}
-            />
-          </svg>
-        </div> */}
 
         <ul className="grid w-full max-w-md grid-cols-2 justify-items-center gap-x-4 gap-y-6 sm:max-w-2xl sm:grid-cols-4 lg:contents">
           {folders.map((folder) => (
