@@ -295,7 +295,7 @@ export default function ProjectDetail({
         ref={closeBtnRef}
         type="button"
         onClick={requestClose}
-        className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-full border-2 border-[#0D0F14] bg-[#F4F2EC] px-4 py-2.5 text-sm font-bold leading-none text-[#0D0F14] shadow-[3px_3px_0_#0D0F14] outline-offset-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-[#0D0F14] motion-reduce:transition-none sm:left-8 sm:top-8"
+        className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-full bg-[#0E1015] px-4 py-2.5 text-sm font-bold leading-none text-[#F4F2EC] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-[#0D0F14] motion-reduce:transition-none sm:left-8 sm:top-8"
       >
         <span aria-hidden="true">←</span>
         All projects
@@ -459,10 +459,10 @@ export default function ProjectDetail({
                     ) : (
                       <div
                         key={i}
-                        className="flex aspect-[16/10] flex-col overflow-hidden rounded-2xl border-2 border-[#0D0F14]"
+                        className="flex aspect-[16/10] flex-col overflow-hidden rounded-bl-2xl rounded-br-2xl"
                         style={{ background: tone.bg, color: tone.fg }}
                       >
-                        <div className="flex items-center gap-1.5 border-b-2 border-[#0D0F14] bg-[#F4F2EC] px-3 py-2">
+                        <div className="flex items-center gap-1.5 border-b-2 border-[#0d0f144b] bg-[#F4F2EC] px-3 py-2">
                           <span className="size-2.5 rounded-full bg-[#0D0F14]" />
                           <span className="size-2.5 rounded-full bg-[#0D0F14]/40" />
                           <span className="size-2.5 rounded-full bg-[#0D0F14]/40" />

@@ -9,7 +9,7 @@
 
 export type ToneKey =
   | "cobalt"
-  | "butter"
+  | "purple"
   | "violet"
   | "coral"
   | "mint"
@@ -25,10 +25,10 @@ export type Tone = {
 /** Cobalt from the portfolio palette plus accents that read well on the ink background. */
 export const tones: Record<ToneKey, Tone> = {
   cobalt: { bg: "#004FFF", fg: "#F4F2EC" },
-  butter: { bg: "#FFD84D", fg: "#0D0F14" },
-  violet: { bg: "#8A38F5", fg: "#F4F2EC" },
+  violet: { bg: "#8A38F5", fg: "#0D0F14" },
+  purple: { bg: "#8A38F5", fg: "#F4F2EC" },
   coral: { bg: "#FF7A59", fg: "#0D0F14" },
-  mint: { bg: "#7AE0B0", fg: "#0D0F14" },
+  mint: { bg: "#004366", fg: "#ffffff" },
   lilac: { bg: "#B9A8FF", fg: "#0D0F14" },
 };
 
@@ -73,11 +73,16 @@ export const projects: Project[] = [
     ],
     stack: ["PHP", "Laravel", "MySQL", "Figma"],
     tone: "cobalt",
+    shots: [
+      "/assets/illustrations/projects-bg/castcrew-screenshot-1.webp",
+      "/assets/illustrations/projects-bg/castcrew-screenshot-2.webp",
+      "/assets/illustrations/projects-bg/castcrew-screenshot-3.webp",
+    ],
   },
   {
-    id: "jobquest",
+    id: "orbit",
     category: "Personal",
-    title: "JobQuest",
+    title: "Orbit",
     tagline: "A job application tracker framed as a future archive.",
     kind: "Personal project",
     role: "Design · Full-stack",
@@ -89,40 +94,11 @@ export const projects: Project[] = [
       "Documented with a full GitHub README.",
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "NestJS", "Prisma"],
-    tone: "butter",
-  },
-  {
-    id: "inspire-wms",
-    category: "Internship",
-    title: "Workforce Management System",
-    tagline: "Web and mobile tooling for a workforce platform.",
-    kind: "Internship",
-    role: "Software developer intern",
-    summary:
-      "My software developer internship at Inspire Holdings, working on a workforce management system across web and mobile in an Agile team.",
-    highlights: [
-      "Worked across a Next.js web app, a NestJS backend and an Expo mobile app.",
-      "Took part in Agile ceremonies and shipped in short iterations.",
-      "Frontend and email template work for LoopWork.",
+    tone: "purple",
+    shots: [
+      "/assets/illustrations/projects-bg/orbit-screenshot-1.webp",
+      "/assets/illustrations/projects-bg/orbit-screenshot-2.webp",
     ],
-    stack: ["Next.js", "NestJS", "Expo", "Agile"],
-    tone: "violet",
-  },
-  {
-    id: "loopwork-email",
-    category: "Internship",
-    title: "LoopWork Email",
-    tagline: "A responsive HTML email built from a visual reference.",
-    kind: "Internship",
-    role: "Frontend",
-    summary:
-      "An HTML and CSS email template for LoopWork, rebuilt from a visual reference. Email clients are unforgiving, so the work was matching the design closely while keeping it robust across clients and screen sizes.",
-    highlights: [
-      "Matched the reference closely using email-safe HTML and CSS.",
-      "Kept the layout stable across screen sizes.",
-    ],
-    stack: ["HTML", "CSS"],
-    tone: "coral",
   },
   {
     id: "pixeleir",
@@ -146,6 +122,10 @@ export const projects: Project[] = [
         href: "https://github.com/leiramariesanbuenaventura/pixeleir-v2",
       },
     ],
+    shots: [
+      "/assets/illustrations/projects-bg/pixeleir-screenshot-1.webp",
+      "/assets/illustrations/projects-bg/pixeleir-screenshot-2.webp",
+    ],
   },
   {
     id: "merchants-seeker",
@@ -162,5 +142,9 @@ export const projects: Project[] = [
     ],
     stack: ["Unity", "C#"],
     tone: "mint",
+    shots: [
+      "/assets/illustrations/projects-bg/merchantseeker-screenshot-1.webp",
+      "/assets/illustrations/projects-bg/merchantseeker-screenshot-2.webp",
+    ],
   },
 ];
