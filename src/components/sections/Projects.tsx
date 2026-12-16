@@ -1,176 +1,150 @@
-import { useMemo, useState } from "react";
-// import FlexCarousel from "../elements/FlexCarousel"; // only used by the commented-out block below
-import CircularCarousel from "../elements/CircularCarousel";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Letter from "../elements/Letter";
 import Reveal from "../elements/Reveal";
-import { assets, type AssetName } from "../../assets";
+import FadeIn from "../about/Reveal";
+import Sparkle from "../about/Sparkle";
+import Carousel from "../elements/Carousel";
+import ProjectCard from "../elements/ProjectCard";
+import ProjectDetail, { type Rect } from "../elements/ProjectDetail";
+import { categories, projects, type Project } from "../../projectsData";
 
-const filters = ["All", "Personal", "Academic"];
+type Active = { id: string; rect: Rect; radius: number };
 
-// DUMMY DATA: replace the titles, subtitles and types with your real projects.
-const projects: {
-  image: AssetName;
-  type: string;
-  color: string;
-  title: string;
-  subtitle: string;
-}[] = [
-  {
-    image: "project1",
-    type: "Academic",
-    color: "#8a38f5",
-    title: "CastCrew",
-    subtitle:
-      "A Workforce Management System for a cleaning company. A web application that allows the company to manage their workforce, including scheduling, time tracking, and payroll.",
-  },
-  {
-    image: "project2",
-    type: "Personal",
-    color: "#ffc300",
-    title: "Orbit",
-    subtitle:
-      "The concept emphasizes that while the job application process may involve multiple attempts, waiting periods, and occasional setbacks, having a centralized system helps bring direction and organization to the experience.",
-  },
-  {
-    image: "project3",
-    type: "Academic",
-    color: "#2166ff",
-    title: "Ready Seat Go",
-    subtitle:
-      "A centralized web-based platform for managing school event reservations, streamlining seat allocation, booking oversight, and event coordination.",
-  },
-  {
-    image: "project4",
-    type: "Academic",
-    color: "#ffc300",
-    title: "Ready Seat Go - Mobile Application",
-    subtitle:
-      "A convenient mobile reservation app that lets users easily browse school events, reserve seats, and manage their bookings on the go.",
-  },
-  {
-    image: "project5",
-    type: "Personal",
-    color: "#8a38f5",
-    title: "Pixeleir",
-    subtitle:
-      "A creative portfolio showcasing my journey in web development and UI/UX design, blending technology, functionality, and visual storytelling into one interactive experience.",
-  },
-];
+const filters = ["All", ...categories];
 
-// A plain colored card, shown while an image path in assets.ts is still ""
-function placeholder(color: string, label: string) {
-  const ink = color === "#ffc300" ? "#002c8f" : "#ffffff";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="800" height="1000" fill="${color}"/><text x="400" y="510" fill="${ink}" font-family="sans-serif" font-size="52" font-weight="700" text-anchor="middle">${label}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-// Panorama looks through the inside of a cylinder, so the fewer cards on the ring, the
-// wider the angle between them and the more the cards near the edges get stretched.
-// ~20 cards keeps ~5 in view at a gentle angle, so we repeat the projects up to this count.
-const RING_SIZE = 15;
+/** Numbers follow the full list, so a project keeps its number when filtered. */
+const numberOf = (project: Project) =>
+  String(projects.findIndex((p) => p.id === project.id) + 1).padStart(2, "0");
 
 export default function Projects() {
-  const [active, setActive] = useState("All");
+  const [filter, setFilter] = useState("All");
+  const [active, setActive] = useState<Active | null>(null);
+  const cards = useRef(new Map<string, HTMLButtonElement>());
+  const activeRef = useRef<Active | null>(null);
+  activeRef.current = active;
 
-  const items = useMemo(
-    () =>
-      projects
-        .filter((project) => active === "All" || project.type === active)
-        .map((project) => ({
-          src:
-            assets[project.image] || placeholder(project.color, project.image),
-          alt: `${project.title} preview`,
-          title: project.title,
-          subtitle: project.subtitle,
-        })),
-    [active],
+  const visible = useMemo(
+    () => projects.filter((p) => filter === "All" || p.category === filter),
+    [filter],
   );
 
-  // Repeat the projects around the ring (5 projects → 4 laps of 5, so it reads as a loop of 5)
-  const slides = useMemo(
-    () =>
-      items.length === 0
-        ? items
-        : Array.from(
-            { length: Math.ceil(RING_SIZE / items.length) * items.length },
-            (_, i) => items[i % items.length],
-          ),
-    [items],
+  // the page grows out of (and folds back into) the poster, not the whole card
+  const getCard = useCallback(
+    (id: string) =>
+      cards.current
+        .get(id)
+        ?.querySelector<HTMLElement>("[data-card-surface]") ?? null,
+    [],
   );
+
+  const open = useCallback((project: Project, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setActive({
+      id: project.id,
+      rect: { top: r.top, left: r.left, width: r.width, height: r.height },
+      radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
+    });
+  }, []);
+
+  const navigate = useCallback((id: string) => {
+    setActive((a) => (a ? { ...a, id } : a));
+  }, []);
+
+  const closed = useCallback(() => {
+    const id = activeRef.current?.id;
+    // commit synchronously so the card is back before focus returns to it
+    flushSync(() => setActive(null));
+    if (id) cards.current.get(id)?.focus({ preventScroll: true });
+  }, []);
+
+  // "Next project" stays inside the current filter, so its card is always on screen
+  const index = active ? visible.findIndex((p) => p.id === active.id) : -1;
+  const current = index >= 0 ? visible[index] : null;
+  const next = current ? visible[(index + 1) % visible.length] : null;
 
   return (
-    <section id="projects" className="@container relative">
-      <div className="relative flex flex-col items-center overflow-hidden bg-[#0D0F14] py-16 text-center text-[#F4F2EC] lg:block lg:aspect-[1920/1080] lg:py-0 gap-8">
-        <Reveal className="px-5 lg:absolute lg:inset-x-0 lg:top-[10.18%] lg:z-10">
-          <div className="flex justify-center gap-2 text-xs sm:text-xs md:text-sm lg:text-base leading-normal lg:gap-[0.5cqw]">
-            {filters.map((filter, index) => (
-              <span key={filter} className="flex gap-2 lg:gap-[0.5cqw]">
-                {index > 0 && <span aria-hidden>·</span>}
-                <button
-                  type="button"
-                  aria-pressed={active === filter}
-                  onClick={() => setActive(filter)}
-                  className={`min-h-6 cursor-pointer transition hover:opacity-70 ${active === filter ? "font-bold" : ""}`}
-                >
-                  {filter}
-                </button>
-              </span>
-            ))}
-          </div>
-          <h2 className="text-[9cqw] font-bold leading-[0.958] tracking-[-0.06em] lg:mt-[2.5cqw] lg:text-[5cqw]">
-            <span className="block italic">Explore</span>
-            <span className="block whitespace-nowrap font-bold">
-              <Letter
-                name="letterM"
-                char="m"
-                slot={0.6}
-                width={1.2}
-                height={1.2}
-                drop={0.3}
-              />
-              y proj
-              <Letter
-                name="projectsLetterE"
-                char="e"
-                slot={0.5}
-                width={0.93}
-                height={0.93}
-                drop={0.2}
-              />
-              cts
-            </span>
-          </h2>
-        </Reveal>
+    <section
+      id="projects"
+      aria-labelledby="projects-title"
+      className="@container relative"
+    >
+      <div className="relative overflow-hidden bg-[#0D0F14] text-[#F4F2EC]">
+        <div className="flex w-full flex-col items-center gap-10 pb-24 pt-16 text-center md:gap-12 md:pb-32 md:pt-24 lg:gap-[4cqw] lg:pt-[8cqw]">
+          <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col items-center gap-3 lg:gap-[1cqw]">
+              <FadeIn>
+                <p className="flex items-center justify-center gap-2 text-xs font-bold leading-normal md:text-sm lg:text-base text-brand">
+                  (03) Projects
+                </p>
+              </FadeIn>
 
-        <div className="relative mt-6 h-[420px] w-full sm:h-[480px] lg:absolute lg:inset-x-0 lg:top-[34%] lg:mt-0 lg:h-[62%]">
-          <CircularCarousel
-            items={slides}
-            preset="panorama"
-            intro="spin"
-            cardWidth={170}
-            aspectRatio={0.75}
-            gap={24}
-            speed={14}
-            captions
-            tilt={0}
-            curve={1}
-            autoplay="step"
-            interval={3}
-            direction="left"
-            momentum={0.65}
-            snap
-            pauseOnHover
-            focusOnClick
-            draggable
-            parallax={0.15}
-            stretch={0}
-            fadeColor="#ffffff"
-            depthFade={0.4}
-            innerShade={0.6}
-            cornerRadius={12}
-          />
+              <Reveal className="w-full">
+                <h2
+                  id="projects-title"
+                  className="text-[9cqw] font-bold leading-[0.958] tracking-[-0.06em] lg:mt-[2.5cqw] lg:text-[5cqw]"
+                >
+                  <span className="block italic">Explore</span>
+                  <span className="block whitespace-nowrap font-bold">
+                    <Letter
+                      name="letterM"
+                      char="m"
+                      slot={0.6}
+                      width={1.2}
+                      height={1.2}
+                      drop={0.3}
+                    />
+                    y proj
+                    <Letter
+                      name="projectsLetterE"
+                      char="e"
+                      slot={0.5}
+                      width={0.93}
+                      height={0.93}
+                      drop={0.2}
+                    />
+                    cts
+                  </span>
+                </h2>
+              </Reveal>
+            </div>
+          </div>
+
+          <Carousel label={`${filter} projects`} resetKey={filter}>
+            {visible.map((project, i) => (
+              <FadeIn
+                as="li"
+                key={project.id}
+                delay={Math.min(i, 4) * 90}
+                className="w-[72vw] max-w-[18rem] shrink-0 snap-start text-left sm:w-64 md:w-72 lg:w-80 lg:max-w-none"
+              >
+                <ProjectCard
+                  ref={(el) => {
+                    if (el) cards.current.set(project.id, el);
+                    else cards.current.delete(project.id);
+                  }}
+                  project={project}
+                  number={numberOf(project)}
+                  hidden={active?.id === project.id}
+                  onOpen={open}
+                />
+              </FadeIn>
+            ))}
+          </Carousel>
         </div>
       </div>
+
+      {active && current && next && (
+        <ProjectDetail
+          project={current}
+          next={next}
+          number={numberOf(current)}
+          from={{ rect: active.rect, radius: active.radius }}
+          onNavigate={navigate}
+          onClosed={closed}
+          getCard={getCard}
+        />
+      )}
     </section>
   );
 }

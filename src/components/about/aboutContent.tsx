@@ -43,12 +43,12 @@ export const facts: { label: string; value: string }[] = [
     value: "Software developer and UX/UI internships",
   },
   {
-    label: "Principle",
-    value: "Making technology friendly through UI/UX design and development",
+    label: "Design values",
+    value: "Scalability ✦ Accessibility ✦ Iteration",
   },
   {
-    label: "Design values",
-    value: "Scalability · Accessibility · Iteration",
+    label: "Interested in roles",
+    value: "Creative Developer ✦ UI/UX Enthusiast ✦ Software Developer",
   },
 ];
 
